@@ -45,30 +45,32 @@
       font-family: 'Inter', system-ui, sans-serif;
       -webkit-tap-highlight-color: transparent;
       background-color: #f1f5f9;
-    }
-
-    /* Smooth scrollbar hiding for horizontal filter chips */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-
-    /* Override html5-qrcode default UI to look sleek */
+    /* Override html5-qrcode default UI to look sleek & keep scan box aligned */
     #qr-reader {
       border: none !important;
       border-radius: 1rem;
       overflow: hidden;
       background: #0f172a;
+      width: 100% !important;
+      max-height: 46vh;
+      position: relative;
     }
     #qr-reader video {
+      width: 100% !important;
+      height: auto !important;
+      max-height: 46vh;
+      display: block !important;
+      margin: 0 auto !important;
       border-radius: 1rem;
-      object-fit: cover;
     }
     #qr-reader__scan_region {
-      min-height: 240px;
+      width: 100% !important;
+      display: flex !important;
+      align-items: center;
+      justify-content: center;
+    }
+    #qr-reader__scan_region img {
+      display: none !important;
     }
     #qr-reader__dashboard {
       padding: 0.75rem !important;
@@ -315,34 +317,27 @@
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase">2-Way Live Sync</span>
-              <h3 class="text-sm font-extrabold text-slate-900">Apps Script Web App URL</h3>
+              <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase">Live 2-Way Sync</span>
+              <h3 class="text-sm font-extrabold text-slate-900">Google Apps Script Web App</h3>
             </div>
           </div>
 
-          <p class="text-xs text-slate-600 leading-relaxed">
-            Paste your free <strong>Google Apps Script Web App URL</strong> so adding, restocking, or deducting parts on one phone updates Google Sheets and other phones automatically.
-          </p>
+          <input id="appsScriptUrlInput" type="url" oninput="saveAppsScriptSettings()" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amber-500" />
 
-          <input id="appsScriptUrlInput" type="url" oninput="saveAppsScriptSettings()" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-amber-500" />
-
-          <label class="flex items-center justify-between bg-slate-50 px-3 py-2.5 rounded-xl border border-slate-200/80 cursor-pointer select-none">
-            <div>
-              <div class="text-xs font-bold text-slate-800">Auto-Sync Changes to Sheet</div>
-              <div class="text-[10px] text-slate-500">Automatically pushes new/edited/used parts</div>
-            </div>
-            <input id="autoSyncToggle" type="checkbox" onchange="saveAppsScriptSettings()" class="w-4 h-4 rounded border-slate-300 text-amber-600 focus:ring-amber-500" />
+          <label class="flex items-center gap-2 text-xs text-slate-700 font-semibold cursor-pointer select-none">
+            <input id="autoSyncToggle" type="checkbox" onchange="saveAppsScriptSettings()" class="rounded border-slate-300 text-amber-500 focus:ring-amber-500" />
+            <span>Auto-Sync changes & deletions to Google Sheet</span>
           </label>
 
-          <div class="grid grid-cols-2 gap-2">
-            <button id="pullWebhookBtn" onclick="pullFromAppsScript()" class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 font-extrabold text-xs shadow-sm active:scale-95 transition flex items-center justify-center gap-1.5">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="pullWebhookBtn" type="button" onclick="pullFromAppsScript()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm active:scale-95 transition flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1M12 4v12m0 0l-3-3m3 3l3-3" />
               </svg>
               <span>Pull from Sheet</span>
             </button>
-            <button id="pushWebhookBtn" onclick="pushAllToAppsScript()" class="py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-sm active:scale-95 transition flex items-center justify-center gap-1.5">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <button id="pushWebhookBtn" type="button" onclick="pushAllToAppsScript()" class="py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs shadow-sm active:scale-95 transition flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1M12 12V4m0 0l-3 3m3-3l3 3" />
               </svg>
               <span>Push All to Sheet</span>
@@ -498,6 +493,26 @@ function doPost(e) {
             Reset to 6 Sample Motorcycle Shop Parts
           </button>
         </div>
+
+        <!-- Shop Security: Change Mechanic PIN -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-slate-900 text-amber-400 text-[10px] font-extrabold uppercase">Security</span>
+              <h3 class="text-sm font-extrabold text-slate-900">Change Mechanic PIN</h3>
+            </div>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Change the PIN required to unlock wholesale cost, profit margin, bin locations, and part edits/removals on this device.
+          </p>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="currentPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="Current PIN" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-center tracking-widest focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            <input id="newPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="New PIN (4-6)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-center tracking-widest focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <button type="button" onclick="changeStaffPin()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 font-extrabold text-xs active:scale-95 transition">
+            Save New Mechanic PIN
+          </button>
+        </div>
       </section>
     </main>
 
@@ -527,21 +542,39 @@ function doPost(e) {
     </nav>
 
     <!-- ==================== MODAL 1: LIVE CAMERA SCANNER ==================== -->
-    <div id="scannerModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
-      <div class="w-full max-w-sm bg-slate-900 rounded-3xl overflow-hidden border border-slate-700/80 shadow-2xl flex flex-col">
-        <div class="px-4 py-3.5 flex items-center justify-between border-b border-slate-800">
+    <div id="scannerModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto">
+      <div class="w-full max-w-sm bg-slate-900 rounded-3xl overflow-hidden border border-slate-700/80 shadow-2xl flex flex-col max-h-[92vh]">
+        <div class="px-4 py-3 flex items-center justify-between border-b border-slate-800 shrink-0">
           <div>
-            <h3 id="scannerTitle" class="text-white font-bold text-base leading-tight">Scan Part QR / Barcode</h3>
-            <p id="scannerSubtitle" class="text-slate-400 text-[11px]">Supports Shelf QR, EAN-13, UPC & Code-128</p>
+            <h3 id="scannerTitle" class="text-white font-bold text-sm leading-tight">Scan Part QR / Barcode</h3>
+            <p id="scannerSubtitle" class="text-slate-400 text-[10px]">Supports Shelf QR, EAN-13, UPC & Code-128</p>
           </div>
-          <button onclick="closeScanner()" class="w-9 h-9 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center active:scale-95">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
+          <div class="flex items-center gap-2 shrink-0">
+            <!-- Flash / Torch Toggle Button -->
+            <button id="scannerFlashBtn" type="button" onclick="toggleScannerFlash()" class="w-9 h-9 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center active:scale-95 transition" title="Toggle Flash" aria-label="Toggle Flash">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+            </button>
+            <button onclick="closeScanner()" class="w-9 h-9 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center active:scale-95">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
         </div>
 
-        <div class="p-4 space-y-3">
+        <div class="p-3 space-y-2.5 overflow-y-auto">
+          <!-- QR / Barcode Mode Switcher -->
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-800 border border-slate-700">
+            <button id="scanTypeQrBtn" type="button" onclick="setScannerFormat('qr')" class="py-2 rounded-xl text-xs font-extrabold transition active:scale-95 bg-amber-500 text-slate-950">
+              QR Code
+            </button>
+            <button id="scanTypeBarcodeBtn" type="button" onclick="setScannerFormat('barcode')" class="py-2 rounded-xl text-xs font-bold transition active:scale-95 text-slate-300 hover:text-white">
+              Barcode
+            </button>
+          </div>
+
           <div id="qr-reader" class="w-full"></div>
 
           <div id="cameraErrorBox" class="hidden rounded-2xl bg-amber-500/15 border border-amber-500/30 p-3 text-amber-200 text-xs leading-relaxed">
@@ -972,6 +1005,7 @@ function doPost(e) {
     const STORAGE_SCRIPT_URL = 'motoscan_script_url_v1';
     const STORAGE_AUTO_SYNC = 'motoscan_auto_sync_v1';
     const STORAGE_LAST_SYNC = 'motoscan_last_sync_v1';
+    const STORAGE_STAFF_PIN = 'motoscan_staff_pin_v1';
     const DEFAULT_STAFF_PIN = '1234';
 
     // 6 Realistic Philippine Motorcycle Repair Shop & Parts Counter Items
@@ -1075,8 +1109,10 @@ function doPost(e) {
     let staffMode = false;
     let currentProductBarcode = null;
     let scannerMode = 'check';
+    let scannerFormat = 'barcode'; // 'qr' or 'barcode'
     let html5QrCode = null;
     let isScannerRunning = false;
+    let isFlashOn = false;
     let pendingDeleteBarcode = null;
     let pendingActionAfterPin = null;
     let lastDeletedRecord = null;
@@ -1195,34 +1231,51 @@ function doPost(e) {
         }
       });
     }
-
-    function goToInventoryFilter(filter) {
-      activeFilter = filter;
-      switchTab('inventory');
-      renderInventoryFilters();
-      renderInventory();
+    function getStaffPin() {
+      return localStorage.getItem(STORAGE_STAFF_PIN) || DEFAULT_STAFF_PIN;
     }
 
     function handleStaffModeClick() {
       if (staffMode) {
-        // Switching back to Customer View needs no PIN
         setStaffMode(false);
-      } else {
-        // Require PIN to unlock Staff / Mechanic Mode
-        document.getElementById('staffPinInput').value = '';
-        document.getElementById('pinModal').classList.remove('hidden');
-        setTimeout(() => document.getElementById('staffPinInput').focus(), 80);
+        return;
       }
+      pendingActionAfterPin = null;
+      document.getElementById('staffPinInput').value = '';
+      document.getElementById('pinModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('staffPinInput').focus(), 80);
     }
 
     function closePinModal() {
       pendingActionAfterPin = null;
+      document.getElementById('staffPinInput').value = '';
       document.getElementById('pinModal').classList.add('hidden');
+    }
+
+    function changeStaffPin() {
+      const currentInput = document.getElementById('currentPinInput');
+      const newInput = document.getElementById('newPinInput');
+      const currentPin = currentInput.value.trim();
+      const newPin = newInput.value.trim();
+
+      if (currentPin !== getStaffPin()) {
+        showToast('Current PIN is incorrect');
+        return;
+      }
+      if (!/^\d{4,6}$/.test(newPin)) {
+        showToast('New PIN must be 4 to 6 digits');
+        return;
+      }
+
+      localStorage.setItem(STORAGE_STAFF_PIN, newPin);
+      currentInput.value = '';
+      newInput.value = '';
+      showToast('Mechanic PIN updated!');
     }
 
     function verifyStaffPin() {
       const entered = document.getElementById('staffPinInput').value.trim();
-      if (entered === DEFAULT_STAFF_PIN) {
+      if (entered === getStaffPin()) {
         const nextAction = pendingActionAfterPin;
         pendingActionAfterPin = null;
         document.getElementById('pinModal').classList.add('hidden');
@@ -1231,7 +1284,7 @@ function doPost(e) {
           nextAction();
         }
       } else {
-        showToast('Incorrect PIN (Default shop PIN: 1234)');
+        showToast('Incorrect PIN');
         document.getElementById('staffPinInput').value = '';
       }
     }
@@ -1417,6 +1470,27 @@ function doPost(e) {
     }
 
     // ==================== LIVE CAMERA SCANNER ====================
+    function setScannerFormat(format) {
+      scannerFormat = format;
+      const qrBtn = document.getElementById('scanTypeQrBtn');
+      const barBtn = document.getElementById('scanTypeBarcodeBtn');
+      const subtitle = document.getElementById('scannerSubtitle');
+
+      if (format === 'qr') {
+        qrBtn.className = 'py-2 rounded-xl text-xs font-extrabold transition active:scale-95 bg-amber-500 text-slate-950';
+        barBtn.className = 'py-2 rounded-xl text-xs font-bold transition active:scale-95 text-slate-300 hover:text-white';
+        subtitle.textContent = 'Point camera at a Shelf / Bin QR tag';
+      } else {
+        barBtn.className = 'py-2 rounded-xl text-xs font-extrabold transition active:scale-95 bg-amber-500 text-slate-950';
+        qrBtn.className = 'py-2 rounded-xl text-xs font-bold transition active:scale-95 text-slate-300 hover:text-white';
+        subtitle.textContent = 'Hold horizontally over EAN-13, UPC, or Code-128 barcode';
+      }
+
+      if (!document.getElementById('scannerModal').classList.contains('hidden')) {
+        startCamera();
+      }
+    }
+
     function openScanner(mode = 'check') {
       scannerMode = mode;
       const modal = document.getElementById('scannerModal');
@@ -1433,7 +1507,7 @@ function doPost(e) {
       document.getElementById('manualBarcodeInput').value = '';
       modal.classList.remove('hidden');
 
-      startCamera();
+      setScannerFormat(scannerFormat);
     }
 
     async function startCamera() {
@@ -1442,15 +1516,53 @@ function doPost(e) {
         if (!window.Html5Qrcode) {
           throw new Error('Scanner library not loaded');
         }
-        if (!html5QrCode) {
-          html5QrCode = new Html5Qrcode('qr-reader');
-        }
-        if (isScannerRunning) {
+        const formats = scannerFormat === 'qr'
+          ? [Html5QrcodeSupportedFormats.QR_CODE]
+          : [
+              Html5QrcodeSupportedFormats.EAN_13,
+              Html5QrcodeSupportedFormats.EAN_8,
+              Html5QrcodeSupportedFormats.UPC_A,
+              Html5QrcodeSupportedFormats.UPC_E,
+              Html5QrcodeSupportedFormats.CODE_128,
+              Html5QrcodeSupportedFormats.CODE_39,
+              Html5QrcodeSupportedFormats.ITF,
+              Html5QrcodeSupportedFormats.CODABAR
+            ];
+
+        if (html5QrCode && isScannerRunning) {
           await html5QrCode.stop().catch(() => {});
+          isScannerRunning = false;
         }
+        html5QrCode = new Html5Qrcode('qr-reader', {
+          formatsToSupport: formats,
+          experimentalFeatures: { useBarCodeDetectorIfSupported: false },
+          verbose: false
+        });
+
+        const dynamicQrBox = (viewfinderWidth, viewfinderHeight) => {
+          if (scannerFormat === 'qr') {
+            const size = Math.max(160, Math.floor(Math.min(viewfinderWidth, viewfinderHeight) * 0.7));
+            return { width: size, height: size };
+          }
+          const w = Math.max(200, Math.floor(viewfinderWidth * 0.85));
+          const h = Math.max(90, Math.floor(viewfinderHeight * 0.38));
+          return { width: w, height: h };
+        };
+
+        const scanConfig = {
+          fps: scannerFormat === 'qr' ? 12 : 18,
+          qrbox: dynamicQrBox,
+          disableFlip: false,
+          videoConstraints: {
+            facingMode: 'environment',
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+          }
+        };
+
         await html5QrCode.start(
           { facingMode: 'environment' },
-          { fps: 10, qrbox: { width: 230, height: 150 } },
+          scanConfig,
           (decodedText) => {
             if (navigator.vibrate) navigator.vibrate(60);
             closeScanner();
@@ -1459,9 +1571,53 @@ function doPost(e) {
           () => {}
         );
         isScannerRunning = true;
+        isFlashOn = false;
+        updateFlashButtonUI();
       } catch (err) {
         isScannerRunning = false;
         errBox.classList.remove('hidden');
+      }
+    }
+
+    function updateFlashButtonUI() {
+      const btn = document.getElementById('scannerFlashBtn');
+      if (!btn) return;
+      if (isFlashOn) {
+        btn.className = 'w-9 h-9 rounded-full bg-amber-500 text-slate-950 flex items-center justify-center active:scale-95 transition shadow-md shadow-amber-500/30';
+      } else {
+        btn.className = 'w-9 h-9 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center active:scale-95 transition';
+      }
+    }
+
+    async function toggleScannerFlash() {
+      if (!html5QrCode || !isScannerRunning) {
+        showToast('Open the camera first to use the flash');
+        return;
+      }
+      const nextState = !isFlashOn;
+      try {
+        await html5QrCode.applyVideoConstraints({
+          advanced: [{ torch: nextState }]
+        });
+        isFlashOn = nextState;
+        updateFlashButtonUI();
+      } catch (err) {
+        showToast('Flash/torch is not supported on this device or browser');
+      }
+    }
+
+    async function closeScanner() {
+      document.getElementById('scannerModal').classList.add('hidden');
+      if (html5QrCode && isScannerRunning) {
+        try {
+          if (isFlashOn) {
+            await html5QrCode.applyVideoConstraints({ advanced: [{ torch: false }] }).catch(() => {});
+          }
+          await html5QrCode.stop();
+        } catch (e) {}
+        isScannerRunning = false;
+        isFlashOn = false;
+        updateFlashButtonUI();
       }
     }
 
