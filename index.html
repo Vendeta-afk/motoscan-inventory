@@ -4,2009 +4,1294 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>MotoScan - Motorcycle Parts & Repair Shop Inventory</title>
-
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-
-  <!-- html5-qrcode for real mobile camera QR & 1D barcode scanning -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-
-  <!-- qrcodejs for generating printable QR code labels -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              50: '#ecfdf5',
-              100: '#d1fae5',
-              500: '#10b981',
-              600: '#059669',
-              700: '#047857',
-            }
-          }
-        }
-      }
-    }
-  </script>
-
   <style>
-    body {
-      font-family: 'Inter', system-ui, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-      background-color: #f1f5f9;
+    * { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+    .pb-safe { padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px)); }
+    @keyframes scanPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.55); }
+      50% { box-shadow: 0 0 0 10px rgba(251, 191, 36, 0); }
     }
+    .scan-pulse { animation: scanPulse 2.4s infinite; }
 
-    /* Smooth scrollbar hiding for horizontal filter chips */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-
-    /* Override html5-qrcode default UI to look sleek */
     #qr-reader {
-      border: none !important;
-      border-radius: 1rem;
+      width: 100% !important;
+      max-height: 46vh;
       overflow: hidden;
-      background: #0f172a;
+      border-radius: 1rem;
+      background: #020617;
+      border: 1px solid #334155;
+      position: relative;
     }
     #qr-reader video {
-      border-radius: 1rem;
-      object-fit: cover;
+      width: 100% !important;
+      height: auto !important;
+      max-height: 46vh !important;
+      display: block !important;
+      margin: 0 auto !important;
+    }
+    #qr-reader img[alt="Info icon"],
+    #qr-reader__dashboard_section_csr,
+    #qr-reader__dashboard {
+      display: none !important;
     }
     #qr-reader__scan_region {
-      min-height: 240px;
-    }
-    #qr-reader__dashboard {
-      padding: 0.75rem !important;
-      color: #f8fafc !important;
-    }
-    #qr-reader__dashboard button {
-      background: #f59e0b !important;
-      color: #0f172a !important;
-      border: none !important;
-      padding: 0.5rem 1rem !important;
-      border-radius: 0.75rem !important;
-      font-weight: 700 !important;
-      cursor: pointer !important;
-    }
-
-    /* Subtle pulse animation for the main scan button */
-    @keyframes scanPulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
-      50% { box-shadow: 0 0 0 14px rgba(245, 158, 11, 0); }
-    }
-    .scan-pulse {
-      animation: scanPulse 2.4s infinite;
-    }
-
-    /* Safe bottom padding for mobile nav bar */
-    .pb-safe {
-      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
-    }
-
-    /* Print styling for QR Label */
-    @media print {
-      body * {
-        visibility: hidden;
-      }
-      #qr-print-area, #qr-print-area * {
-        visibility: visible;
-      }
-      #qr-print-area {
-        position: fixed;
-        inset: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: white;
-      }
+      padding: 0 !important;
+      margin: 0 auto !important;
     }
   </style>
 </head>
-<body class="text-slate-900 antialiased min-h-screen flex justify-center bg-slate-900">
+<body class="text-slate-900 antialiased min-h-screen flex justify-center bg-slate-900 md:bg-slate-200">
+  <div id="app" class="w-full max-w-md md:max-w-3xl lg:max-w-5xl xl:max-w-6xl min-h-screen bg-slate-100 shadow-2xl relative flex flex-col border-x border-slate-800 md:border-slate-300 transition-all">
 
-  <!-- Mobile App Container -->
-  <div id="app" class="w-full max-w-md min-h-screen bg-slate-100 shadow-2xl relative flex flex-col border-x border-slate-800">
-
-    <!-- Top Sticky App Header (Workshop Dark Slate + Safety Amber) -->
-    <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 py-3 flex items-center justify-between text-white">
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 md:px-6 lg:px-8 py-3 flex items-center justify-between text-white">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-slate-950 shadow-md shadow-amber-500/25">
-          <!-- Motorcycle / Gear + QR Icon SVG -->
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-slate-950 shadow-md">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2" />
-            <circle cx="12" cy="12" r="3.5" />
-            <path stroke-linecap="round" d="M12 6.5v1.5m0 8v1.5M6.5 12H8m8 0h1.5" />
+            <circle cx="12" cy="12" r="3" />
           </svg>
         </div>
         <div>
-          <h1 class="text-base font-black tracking-tight text-white leading-none flex items-center gap-1.5">
-            <span>MotoScan</span>
-            <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 text-[9px] font-extrabold uppercase tracking-wider">PH Shop</span>
-          </h1>
-          <p class="text-[11px] font-medium text-slate-400 mt-0.5">Parts Counter & Repair Bay Lookup</p>
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-base md:text-lg font-black tracking-tight leading-none">MotoScan</h1>
+            <span class="px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">PH Shop</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-0.5">Parts Counter & Repair Bay Lookup</p>
         </div>
       </div>
 
-      <!-- Staff / Mechanic Mode Toggle (PIN protected) -->
-      <button id="staffModeToggle" onclick="handleStaffModeClick()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-bold border transition-all active:scale-95 bg-slate-800 text-slate-200 border-slate-700" title="Switch to Staff / Mechanic Mode">
-        <span id="staffModeDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-        <span id="staffModeLabel">Customer</span>
+      <button id="staffModeBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition bg-slate-800 border-slate-700 text-slate-200 hover:border-amber-400">
+        <span id="staffDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="staffLabel">Customer</span>
       </button>
     </header>
 
-    <!-- Main Scrollable Content Area -->
-    <main class="flex-1 overflow-y-auto pb-safe px-4 pt-4 space-y-5">
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto pb-safe px-4 md:px-6 lg:px-8 pt-4 md:pt-6 space-y-5">
 
-      <!-- ==================== TAB 1: HOME / SCANNER ==================== -->
-      <section id="tab-home" class="space-y-4">
+      <!-- TAB 1: HOME -->
+      <section id="tab-home" class="space-y-4 md:space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-5 items-stretch">
+          <div class="lg:col-span-7 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 rounded-3xl p-5 md:p-6 text-white shadow-xl border border-slate-700/80 relative overflow-hidden flex flex-col justify-center">
+            <div class="absolute -top-10 -right-10 w-36 h-36 bg-amber-500/15 rounded-full blur-xl pointer-events-none"></div>
+            <div class="absolute -bottom-8 -left-8 w-28 h-28 bg-orange-500/15 rounded-full blur-lg pointer-events-none"></div>
+            <div class="relative z-10 text-center lg:text-left space-y-3">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-[11px] font-bold tracking-wide uppercase">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                Instant Parts & Labor Lookup
+              </span>
+              <h2 class="text-xl md:text-2xl font-black tracking-tight leading-snug text-white">Check Part Price & Bike Fitment</h2>
+              <p class="text-xs md:text-sm text-slate-300 max-w-md mx-auto lg:mx-0">
+                Scan any shelf QR tag or box barcode to see price, installation fee, bike compatibility, and stock.
+              </p>
+              <div class="pt-1">
+                <button id="scanCheckBtn" type="button" class="scan-pulse w-full lg:w-auto lg:min-w-[260px] py-4 px-5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-base shadow-lg hover:from-amber-300 hover:to-orange-400 active:scale-[0.98] transition-all flex items-center justify-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-slate-950/15 flex items-center justify-center text-slate-950">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14" />
+                    </svg>
+                  </div>
+                  <span>Scan to Check Price</span>
+                </button>
+              </div>
+            </div>
+          </div>
 
-        <!-- Hero Primary Action: Scan Part QR / Barcode -->
-        <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 rounded-3xl p-5 text-white shadow-xl border border-slate-700/80 relative overflow-hidden">
-          <div class="absolute -top-10 -right-10 w-36 h-36 bg-amber-500/15 rounded-full blur-xl pointer-events-none"></div>
-          <div class="absolute -bottom-8 -left-8 w-28 h-28 bg-orange-500/15 rounded-full blur-lg pointer-events-none"></div>
-
-          <div class="relative z-10 text-center space-y-3">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-[11px] font-bold tracking-wide uppercase">
-              <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
-              Instant Parts & Labor Lookup
-            </span>
-
-            <h2 class="text-xl font-black tracking-tight leading-snug text-white">
-              Check Part Price & Bike Fitment
-            </h2>
-            <p class="text-xs text-slate-300 max-w-xs mx-auto">
-              Scan any shelf QR tag or box barcode to see price, installation fee, bike compatibility, and stock.
-            </p>
-
-            <!-- Big High-Contrast Amber Scanner Button -->
-            <div class="pt-1">
-              <button onclick="openScanner('check')" class="scan-pulse w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-base shadow-lg hover:from-amber-300 hover:to-orange-400 active:scale-[0.98] transition-all flex items-center justify-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-slate-950/15 flex items-center justify-center text-slate-950">
-                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2" />
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14" />
+          <div class="lg:col-span-5 flex flex-col justify-between gap-3.5">
+            <button id="openAddChoiceBtn" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm shadow-md border border-slate-700 active:scale-[0.98] transition-all flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                   </svg>
                 </div>
-                <span>Scan to Check Price</span>
+                <div class="text-left">
+                  <div class="leading-tight font-extrabold">Add / Restock Part</div>
+                  <div class="text-[11px] font-medium text-slate-300">Scan box barcode or enter part details</div>
+                </div>
+              </div>
+              <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+
+            <div class="grid grid-cols-3 gap-2.5 flex-1">
+              <button type="button" data-filter="all" class="stat-filter-btn bg-white rounded-2xl p-3 border border-slate-200 shadow-sm text-left hover:border-amber-400 transition active:scale-95 flex flex-col justify-center">
+                <div class="text-[11px] font-bold text-slate-500">Total Parts</div>
+                <div id="stat-total" class="text-2xl font-black text-slate-900 mt-0.5">0</div>
+                <div class="text-[10px] font-semibold text-emerald-600 mt-0.5">In catalog</div>
+              </button>
+              <button type="button" data-filter="low" class="stat-filter-btn bg-white rounded-2xl p-3 border border-slate-200 shadow-sm text-left hover:border-amber-400 transition active:scale-95 flex flex-col justify-center">
+                <div class="text-[11px] font-bold text-slate-500">Low Stock</div>
+                <div id="stat-low" class="text-2xl font-black text-amber-600 mt-0.5">0</div>
+                <div class="text-[10px] font-semibold text-amber-600 mt-0.5">Reorder soon</div>
+              </button>
+              <button type="button" data-filter="expiring" class="stat-filter-btn bg-white rounded-2xl p-3 border border-slate-200 shadow-sm text-left hover:border-rose-400 transition active:scale-95 flex flex-col justify-center">
+                <div class="text-[11px] font-bold text-slate-500">Shelf Life</div>
+                <div id="stat-expiring" class="text-2xl font-black text-rose-600 mt-0.5">0</div>
+                <div class="text-[10px] font-semibold text-rose-600 mt-0.5">Fluids / Seals</div>
               </button>
             </div>
           </div>
         </div>
 
-        <!-- Secondary Action: Add / Restock Parts -->
-        <button onclick="openAddChoiceModal()" class="w-full py-3.5 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm shadow-md border border-slate-700 active:scale-[0.98] transition-all flex items-center justify-between">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-              </svg>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Quick Test Scan (Demo Parts)</h3>
+              <span class="text-[10px] font-semibold text-slate-400">Tap to test</span>
             </div>
-            <div class="text-left">
-              <div class="leading-tight font-extrabold">Add / Restock Part</div>
-              <div class="text-[11px] font-medium text-slate-300">Scan box barcode or enter part details</div>
+            <div id="quickTestChips" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between px-1">
+              <h3 class="text-sm font-extrabold text-slate-800">Recent Counter Lookups</h3>
+              <button id="clearRecentBtn" type="button" class="text-xs font-bold text-slate-400 hover:text-slate-600">Clear</button>
             </div>
-          </div>
-          <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-          </svg>
-        </button>
-
-        <!-- Quick Stats Bar -->
-        <div class="grid grid-cols-3 gap-2.5">
-          <button onclick="goToInventoryFilter('all')" class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm text-left hover:border-amber-400 transition active:scale-95">
-            <div class="text-[11px] font-bold text-slate-500">Total Parts</div>
-            <div id="stat-total" class="text-2xl font-black text-slate-900 mt-0.5">0</div>
-            <div class="text-[10px] font-semibold text-emerald-600 mt-0.5">In catalog</div>
-          </button>
-
-          <button onclick="goToInventoryFilter('low')" class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm text-left hover:border-amber-400 transition active:scale-95">
-            <div class="text-[11px] font-bold text-slate-500">Low Stock</div>
-            <div id="stat-low" class="text-2xl font-black text-amber-600 mt-0.5">0</div>
-            <div class="text-[10px] font-semibold text-amber-600 mt-0.5">Reorder soon</div>
-          </button>
-
-          <button onclick="goToInventoryFilter('expiring')" class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm text-left hover:border-rose-400 transition active:scale-95">
-            <div class="text-[11px] font-bold text-slate-500">Shelf Life</div>
-            <div id="stat-expiring" class="text-2xl font-black text-rose-600 mt-0.5">0</div>
-            <div class="text-[10px] font-semibold text-rose-600 mt-0.5">Fluids / Seals</div>
-          </button>
-        </div>
-
-        <!-- Quick-Test Sample Motorcycle Parts -->
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h3 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Quick Test Scan (Demo Parts)</h3>
-            <span class="text-[10px] font-semibold text-slate-400">Tap to test</span>
-          </div>
-          <div id="quickTestChips" class="flex flex-wrap gap-2"></div>
-        </div>
-
-        <!-- Recent Parts Looked Up -->
-        <div class="space-y-2.5">
-          <div class="flex items-center justify-between px-1">
-            <h3 class="text-sm font-extrabold text-slate-800">Recent Counter Lookups</h3>
-            <button onclick="clearRecentChecks()" class="text-xs font-bold text-slate-400 hover:text-slate-600">Clear</button>
-          </div>
-          <div id="recentChecksList" class="space-y-2">
-            <!-- Populated dynamically -->
+            <div id="recentChecksList" class="space-y-2"></div>
           </div>
         </div>
       </section>
 
-      <!-- ==================== TAB 2: PARTS INVENTORY LIST ==================== -->
+      <!-- TAB 2: INVENTORY -->
       <section id="tab-inventory" class="hidden space-y-4">
-        <div class="flex items-center justify-between">
-          <h2 class="text-lg font-black text-slate-900">Parts Inventory</h2>
-          <button onclick="openProductModal(null)" class="px-3 py-1.5 rounded-xl bg-slate-900 text-amber-400 text-xs font-extrabold shadow-sm hover:bg-slate-800 active:scale-95 transition flex items-center gap-1">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-            </svg>
-            Add Part
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg md:text-xl font-black text-slate-900">Parts Inventory</h2>
+            <p class="text-xs md:text-sm text-slate-500">Search by part name, brand, bike model, bin, or barcode.</p>
+          </div>
+          <button id="invAddBtn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-sm flex items-center justify-center gap-1.5">
+            <span>+ Add Part</span>
           </button>
         </div>
 
-        <!-- Search Bar (Part Name, Brand, Compatible Bike Model, Barcode, Bin) -->
-        <div class="relative flex items-center">
-          <svg class="w-5 h-5 text-slate-400 absolute left-3.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 105 11a6 6 0 0012 0z" />
-          </svg>
-          <input id="inventorySearch" type="text" oninput="renderInventory()" placeholder="Search part, bike model (e.g. Click, NMAX), brand..." class="w-full pl-10 pr-12 py-3 rounded-2xl bg-white border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent shadow-sm" />
-          <button onclick="openScanner('check')" class="absolute right-2 p-2 rounded-xl text-amber-600 hover:bg-amber-50 active:scale-95" title="Scan barcode to search">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14" />
-            </svg>
-          </button>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="invSearch" type="text" placeholder="Search NGK, Click 125, Motul, Drawer B1..." class="flex-1 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
+          <div class="flex gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+            <button type="button" data-inv-filter="all" id="filter-all" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white whitespace-nowrap">All</button>
+            <button type="button" data-inv-filter="low" id="filter-low" class="px-3 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 whitespace-nowrap">Low Stock</button>
+            <button type="button" data-inv-filter="expiring" id="filter-expiring" class="px-3 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 whitespace-nowrap">Expiring</button>
+          </div>
         </div>
 
-        <!-- Motorcycle Category Filter Chips -->
-        <div id="inventoryFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-          <!-- Populated dynamically -->
-        </div>
-
-        <!-- Parts Cards List -->
-        <div id="inventoryList" class="space-y-2.5">
-          <!-- Populated dynamically -->
-        </div>
+        <div id="inventoryList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 md:gap-3.5"></div>
       </section>
 
-      <!-- ==================== TAB 3: GOOGLE SHEETS TWO-WAY SYNC ==================== -->
+      <!-- TAB 3: SHEETS SYNC -->
       <section id="tab-sync" class="hidden space-y-4">
         <div>
-          <h2 class="text-lg font-black text-slate-900">Google Sheets Multi-Phone Sync</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Sync parts, prices, and stock counts across all counter & mechanic phones.</p>
+          <h2 class="text-lg md:text-xl font-black text-slate-900">Google Sheets Multi-Phone Sync</h2>
+          <p class="text-xs md:text-sm text-slate-500 mt-0.5">Sync parts, prices, and stock counts across all counter & mechanic phones, tablets, and laptops.</p>
         </div>
 
-        <!-- Sync Status Card -->
         <div class="bg-slate-900 text-white rounded-2xl p-4 border border-slate-800 shadow-sm flex items-center justify-between">
           <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <div class="w-11 h-11 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
             </div>
             <div>
-              <div class="text-xs font-bold text-slate-200">Last Synced</div>
-              <div id="lastSyncedLabel" class="text-[11px] text-slate-400">Not synced yet</div>
+              <div class="text-xs font-extrabold">Last Synced</div>
+              <div id="lastSyncText" class="text-[11px] text-slate-400">Not synced yet</div>
             </div>
           </div>
           <div class="text-right">
-            <div id="syncItemCount" class="text-xl font-black text-amber-400">0</div>
-            <div class="text-[10px] font-bold text-slate-400 uppercase">Parts</div>
+            <div id="syncPartCount" class="text-xl font-black text-amber-400">0</div>
+            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Parts</div>
           </div>
         </div>
 
-        <!-- LIVE TWO-WAY SYNC: Google Apps Script Web App -->
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase">2-Way Live Sync</span>
-              <h3 class="text-sm font-extrabold text-slate-900">Apps Script Web App URL</h3>
-            </div>
+        <div class="bg-white rounded-2xl p-4 md:p-5 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-black uppercase tracking-wider">Live 2-Way Sync</span>
+            <h3 class="text-sm font-black text-slate-900">Google Apps Script Web App</h3>
           </div>
 
-          <p class="text-xs text-slate-600 leading-relaxed">
-            Paste your free <strong>Google Apps Script Web App URL</strong> so adding, restocking, or deducting parts on one phone updates Google Sheets and other phones automatically.
-          </p>
+          <div class="space-y-2">
+            <label for="scriptUrlInput" class="block text-xs font-bold text-slate-700">Apps Script Web App URL (ends in <code>/exec</code>)</label>
+            <input id="scriptUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400" />
+          </div>
 
-          <input id="appsScriptUrlInput" type="url" oninput="saveAppsScriptSettings()" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-amber-500" />
-
-          <label class="flex items-center justify-between bg-slate-50 px-3 py-2.5 rounded-xl border border-slate-200/80 cursor-pointer select-none">
+          <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
             <div>
-              <div class="text-xs font-bold text-slate-800">Auto-Sync Changes to Sheet</div>
-              <div class="text-[10px] text-slate-500">Automatically pushes new/edited/used parts</div>
+              <div class="text-xs font-extrabold text-slate-800">Auto-Sync Changes to Sheet</div>
+              <div class="text-[11px] text-slate-500">Automatically push adds, edits, and deletes</div>
             </div>
-            <input id="autoSyncToggle" type="checkbox" onchange="saveAppsScriptSettings()" class="w-4 h-4 rounded border-slate-300 text-amber-600 focus:ring-amber-500" />
+            <input id="autoSyncToggle" type="checkbox" class="w-5 h-5 accent-amber-500 rounded" />
           </label>
 
-          <div class="grid grid-cols-2 gap-2">
-            <button id="pullWebhookBtn" onclick="pullFromAppsScript()" class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 font-extrabold text-xs shadow-sm active:scale-95 transition flex items-center justify-center gap-1.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button id="pullBtn" type="button" class="py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs shadow-sm flex items-center justify-center gap-2">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1M12 4v12m0 0l-3-3m3 3l3-3" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
               </svg>
               <span>Pull from Sheet</span>
             </button>
-            <button id="pushWebhookBtn" onclick="pushAllToAppsScript()" class="py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-sm active:scale-95 transition flex items-center justify-center gap-1.5">
+            <button id="pushAllBtn" type="button" class="py-3 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-xs shadow-sm flex items-center justify-center gap-2">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1M12 12V4m0 0l-3 3m3-3l3 3" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
               </svg>
               <span>Push All to Sheet</span>
             </button>
           </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-500 px-1">
+            <span id="syncDiagText">Ready</span>
+            <button id="testConnBtn" type="button" class="font-bold text-amber-700 hover:underline">Test Connection</button>
+          </div>
 
-          <!-- Collapsible 1-Click Copy Google Apps Script Code -->
-          <details class="rounded-xl bg-slate-900 text-slate-100 border border-slate-800 overflow-hidden">
-            <summary class="px-3.5 py-2.5 text-xs font-bold text-amber-400 cursor-pointer select-none flex items-center justify-between">
+          <details class="bg-slate-900 text-slate-100 rounded-2xl p-4 border border-slate-800">
+            <summary class="cursor-pointer flex items-center justify-between text-xs font-extrabold text-amber-400">
               <span>Copy Google Apps Script Code (1-Click Copy)</span>
-              <span class="text-[10px] text-slate-400">Tap to open</span>
+              <span class="text-[11px] font-semibold text-slate-400">Tap to open</span>
             </summary>
-            <div class="p-3 pt-0 space-y-2 border-t border-slate-800">
-              <p class="text-[11px] text-slate-300 leading-relaxed pt-2">
-                1. Open your Google Sheet → <strong>Extensions → Apps Script</strong>.<br>
-                2. Paste the code below, click <strong>Deploy → New deployment → Web app</strong>.<br>
-                3. Set <em>Execute as: Me</em> and <em>Who has access: Anyone</em>, then copy the Web App URL above.
-              </p>
-              <button type="button" onclick="copyAppsScriptCode()" class="w-full py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs active:scale-95 transition">
+            <div class="mt-3 space-y-2.5 text-[11px] text-slate-300">
+              <ol class="list-decimal list-inside space-y-1">
+                <li>Open your Google Sheet → <b>Extensions → Apps Script</b>.</li>
+                <li>Paste the code below, click <b>Deploy → New deployment → Web app</b>.</li>
+                <li>Set <i>Execute as: Me</i> and <i>Who has access: Anyone</i>, then copy the Web App URL above.</li>
+              </ol>
+              <button id="copyScriptBtn" type="button" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs">
                 Copy Apps Script Code
               </button>
-              <pre id="appsScriptCodeBlock" class="text-[10px] font-mono bg-slate-950 text-emerald-300 p-2.5 rounded-lg overflow-x-auto max-h-44 select-all">const SHEET_NAME = 'Sheet1';
-const HEADERS = ['barcode','name','brand','category','fitment','bin','price','install_fee','cost','qty','low_stock','expiry','updated_at'];
-
-function getSheet() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sheet = ss.getSheetByName(SHEET_NAME) || ss.getSheets()[0];
-  if (sheet.getLastRow() === 0) {
-    sheet.appendRow(HEADERS);
-  }
-  return sheet;
-}
-
-function doGet(e) {
-  const sheet = getSheet();
-  const data = sheet.getDataRange().getValues();
-  const headers = data[0].map(h => String(h).trim().toLowerCase());
-  const items = [];
-  for (let i = 1; i < data.length; i++) {
-    const row = data[i];
-    if (!row[0]) continue;
-    const obj = {};
-    headers.forEach((h, idx) => obj[h] = row[idx]);
-    items.push(obj);
-  }
-  return ContentService.createTextOutput(JSON.stringify({ status: 'ok', items }))
-    .setMimeType(ContentService.MimeType.JSON);
-}
-
-function doPost(e) {
-  const sheet = getSheet();
-  const payload = JSON.parse(e.postData.contents);
-  const incoming = Array.isArray(payload.items) ? payload.items : [payload.item];
-  const data = sheet.getDataRange().getValues();
-  const rowMap = {};
-  for (let i = 1; i < data.length; i++) {
-    rowMap[String(data[i][0]).trim()] = i + 1;
-  }
-  incoming.forEach(item => {
-    if (!item || !item.barcode) return;
-    const code = String(item.barcode).trim();
-    const rowValues = HEADERS.map(h => item[h] !== undefined ? item[h] : '');
-    if (rowMap[code]) {
-      sheet.getRange(rowMap[code], 1, 1, HEADERS.length).setValues([rowValues]);
-    } else {
-      sheet.appendRow(rowValues);
-    }
-  });
-  return ContentService.createTextOutput(JSON.stringify({ status: 'ok', count: incoming.length }))
-    .setMimeType(ContentService.MimeType.JSON);
-}</pre>
+              <pre id="appsScriptCode" class="bg-slate-950 text-emerald-300 p-3 rounded-xl overflow-x-auto text-[10px] leading-relaxed border border-slate-800"></pre>
             </div>
           </details>
         </div>
 
-        <!-- Option B: Read-Only Published Google Sheet CSV Import -->
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
-          <div class="flex items-center gap-2">
-            <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700 text-[10px] font-extrabold uppercase">CSV Import</span>
-            <h3 class="text-sm font-extrabold text-slate-900">Published Google Sheet CSV URL</h3>
+        <div class="bg-white rounded-2xl p-4 md:p-5 border border-slate-200 shadow-sm space-y-3">
+          <div>
+            <h3 class="text-sm font-black text-slate-900">Change Mechanic PIN</h3>
+            <p class="text-[11px] text-slate-500">Default PIN is <b>1234</b>. Saved on this device for unlocking Mechanic Mode and deleting parts.</p>
           </div>
-
-          <input id="sheetUrlInput" type="url" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-
-          <label class="flex items-center gap-1.5 text-xs text-slate-600 font-semibold cursor-pointer select-none">
-            <input id="mergeToggle" type="checkbox" checked class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
-            Merge & update existing parts (keep local parts)
-          </label>
-
-          <button id="syncNowBtn" onclick="syncFromGoogleSheet()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm active:scale-[0.98] transition flex items-center justify-center gap-2">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
-            <span>Import from CSV Link</span>
-          </button>
-
-          <!-- Upload local CSV fallback -->
-          <div class="pt-2 border-t border-slate-100">
-            <label class="w-full py-2.5 px-3 rounded-xl border border-dashed border-slate-300 hover:border-amber-400 bg-slate-50 text-slate-700 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition">
-              <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1M12 12V4m0 0l-3 3m3-3l3 3" />
-              </svg>
-              <span>Upload Local .CSV File</span>
-              <input id="csvFileInput" type="file" accept=".csv,text/csv" class="hidden" onchange="handleCsvFileUpload(event)" />
-            </label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input id="currentPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="Current PIN" class="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400" />
+            <input id="newPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="New PIN (4–6 digits)" class="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400" />
           </div>
-        </div>
-
-        <!-- Option C: Export / Download Motorcycle Parts CSV Template -->
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
-          <div class="flex items-center gap-2">
-            <span class="px-2 py-0.5 rounded-md bg-slate-200 text-slate-800 text-[10px] font-extrabold uppercase">CSV Export</span>
-            <h3 class="text-sm font-extrabold text-slate-900">Download Motorcycle Parts CSV</h3>
-          </div>
-          <p class="text-xs text-slate-600 leading-relaxed">
-            Exports your inventory with columns:
-            <code class="text-[10px] bg-slate-100 px-1 py-0.5 rounded text-slate-700 break-all">barcode, name, brand, category, fitment, bin, price, install_fee, cost, qty, low_stock, expiry, notes</code>
-          </p>
-          <button onclick="exportInventoryCsv()" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm active:scale-[0.98] transition flex items-center justify-center gap-2">
-            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1M12 4v12m0 0l-3-3m3 3l3-3" />
-            </svg>
-            <span>Download CSV Template / Backup</span>
-          </button>
-        </div>
-
-        <!-- Reset Sample Data -->
-        <div class="pt-1 flex justify-center">
-          <button onclick="resetSampleData()" class="text-xs font-bold text-rose-500 hover:text-rose-700 px-3 py-2 rounded-lg">
-            Reset to 6 Sample Motorcycle Shop Parts
+          <button id="savePinBtn" type="button" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs">
+            Save New Mechanic PIN
           </button>
         </div>
       </section>
     </main>
 
-    <!-- ==================== BOTTOM NAVIGATION BAR ==================== -->
-    <nav class="fixed bottom-0 w-full max-w-md bg-slate-900/95 backdrop-blur-md border-t border-slate-800 px-2 py-2 flex items-center justify-around z-30">
-      <button onclick="switchTab('home')" id="nav-home" class="flex-1 flex flex-col items-center gap-1 py-1.5 rounded-xl text-amber-400 font-extrabold text-[11px] transition">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+    <!-- Bottom Nav -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md md:max-w-3xl lg:max-w-5xl xl:max-w-6xl bg-slate-900/95 backdrop-blur-md border-t border-slate-800 px-2 md:px-6 py-2 flex items-center justify-around z-30">
+      <button type="button" data-tab="home" id="nav-home" class="flex-1 flex flex-col items-center gap-1 py-1.5 rounded-xl text-amber-400 font-extrabold text-[11px] md:text-xs transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2" />
-          <path stroke-linecap="round" stroke-linejoin="round" d="M7 12h10" />
         </svg>
         <span>Scanner</span>
       </button>
-
-      <button onclick="switchTab('inventory')" id="nav-inventory" class="flex-1 flex flex-col items-center gap-1 py-1.5 rounded-xl text-slate-400 font-semibold text-[11px] transition">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <button type="button" data-tab="inventory" id="nav-inventory" class="flex-1 flex flex-col items-center gap-1 py-1.5 rounded-xl text-slate-400 font-bold text-[11px] md:text-xs transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
         </svg>
         <span>Parts List</span>
       </button>
-
-      <button onclick="switchTab('sync')" id="nav-sync" class="flex-1 flex flex-col items-center gap-1 py-1.5 rounded-xl text-slate-400 font-semibold text-[11px] transition">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <button type="button" data-tab="sync" id="nav-sync" class="flex-1 flex flex-col items-center gap-1 py-1.5 rounded-xl text-slate-400 font-bold text-[11px] md:text-xs transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
         </svg>
         <span>Sheets Sync</span>
       </button>
     </nav>
-
-    <!-- ==================== MODAL 1: LIVE CAMERA SCANNER ==================== -->
-    <div id="scannerModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
-      <div class="w-full max-w-sm bg-slate-900 rounded-3xl overflow-hidden border border-slate-700/80 shadow-2xl flex flex-col">
-        <div class="px-4 py-3.5 flex items-center justify-between border-b border-slate-800">
-          <div>
-            <h3 id="scannerTitle" class="text-white font-bold text-base leading-tight">Scan Part QR / Barcode</h3>
-            <p id="scannerSubtitle" class="text-slate-400 text-[11px]">Supports Shelf QR, EAN-13, UPC & Code-128</p>
-          </div>
-          <button onclick="closeScanner()" class="w-9 h-9 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center active:scale-95">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-
-        <div class="p-4 space-y-3">
-          <div id="qr-reader" class="w-full"></div>
-
-          <div id="cameraErrorBox" class="hidden rounded-2xl bg-amber-500/15 border border-amber-500/30 p-3 text-amber-200 text-xs leading-relaxed">
-            <strong>Camera unavailable:</strong> Please allow camera permission in your browser settings, or enter the part barcode below.
-          </div>
-
-          <div class="space-y-1.5 pt-1">
-            <label class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Manual Part Code / Barcode</label>
-            <div class="flex gap-2">
-              <input id="manualBarcodeInput" type="text" placeholder="e.g. 3374650247228" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500" onkeydown="if(event.key==='Enter') submitManualBarcode()" />
-              <button onclick="submitManualBarcode()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm active:scale-95 transition">
-                Go
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ==================== MODAL 2: MOTORCYCLE PART PRICE & FITMENT CARD ==================== -->
-    <div id="priceResultModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
-        <div class="flex items-start justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-1.5" id="pr-badges"></div>
-          <button onclick="closePriceResult()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center shrink-0">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-
-        <!-- Part Name, Brand & Price Hero -->
-        <div class="text-center bg-gradient-to-b from-slate-900 to-slate-800 text-white rounded-2xl p-5 border border-slate-700">
-          <div id="pr-brand" class="text-[11px] font-extrabold uppercase tracking-widest text-amber-400">BRAND</div>
-          <h3 id="pr-name" class="text-lg font-black text-white leading-snug mt-0.5">Part Name</h3>
-
-          <div class="mt-3 pt-3 border-t border-slate-700/80">
-            <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Part Price</div>
-            <div id="pr-price" class="text-5xl font-black text-amber-400 tracking-tight mt-0.5">₱0.00</div>
-            <div id="pr-install-pill" class="inline-flex items-center gap-1.5 mt-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-200 text-xs font-bold">
-              Est. Install / Labor: ₱0.00
-            </div>
-          </div>
-
-          <div class="inline-flex items-center gap-1.5 mt-3 px-3 py-1 rounded-full bg-slate-950/60 border border-slate-700 text-xs font-mono font-semibold text-slate-300">
-            <span id="pr-barcode">000000</span>
-          </div>
-        </div>
-
-        <!-- Compatible Motorcycle Models / Fitment Banner -->
-        <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3.5">
-          <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-800 flex items-center gap-1.5">
-            <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            Compatible Motorcycle Models (Fitment)
-          </div>
-          <div id="pr-fitment" class="text-sm font-extrabold text-slate-900 mt-1">Universal</div>
-        </div>
-
-        <!-- Stock Status & Shelf/Expiry Info -->
-        <div class="grid grid-cols-2 gap-2.5">
-          <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3">
-            <div class="text-[11px] font-bold text-slate-500">Availability</div>
-            <div id="pr-qty" class="text-base font-black text-emerald-700 mt-0.5">In Stock: 0 pcs</div>
-          </div>
-          <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3">
-            <div class="text-[11px] font-bold text-slate-500">Shelf Life / Expiry</div>
-            <div id="pr-expiry" class="text-sm font-bold text-slate-900 mt-1">None</div>
-          </div>
-        </div>
-
-        <!-- Notes if any -->
-        <div id="pr-notes-box" class="hidden rounded-xl bg-slate-50 border border-slate-200/70 px-3 py-2 text-xs text-slate-600"></div>
-
-        <!-- STAFF / MECHANIC ONLY SECTION (Hidden in Customer View) -->
-        <div id="pr-staff-section" class="hidden space-y-3 pt-1 border-t border-slate-200">
-          <!-- Rack/Bin, Wholesale Cost & Margin -->
-          <div class="rounded-2xl bg-slate-900 text-white p-3.5 space-y-2.5">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-              <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">Staff / Mechanic View</span>
-              <span id="pr-bin" class="px-2 py-0.5 rounded bg-slate-800 text-amber-300 text-xs font-mono font-bold">Bin: Unassigned</span>
-            </div>
-            <div class="flex items-center justify-between">
-              <div>
-                <div class="text-[10px] font-bold uppercase text-slate-400">Wholesale Cost</div>
-                <div id="pr-cost" class="text-base font-extrabold text-white mt-0.5">₱0.00</div>
-              </div>
-              <div class="text-right">
-                <div class="text-[10px] font-bold uppercase text-slate-400">Part Profit Margin</div>
-                <div id="pr-margin" class="text-base font-extrabold text-emerald-400 mt-0.5">₱0.00 (0%)</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Mechanic Stock Actions (-1 Used in Repair / +1 Restock) -->
-          <div class="grid grid-cols-2 gap-2.5">
-            <button onclick="adjustStockCurrent(-1)" class="py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs active:scale-95 transition flex items-center justify-center gap-1.5 shadow-sm">
-              <span>-1 Used in Repair</span>
-            </button>
-            <button onclick="adjustStockCurrent(1)" class="py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs active:scale-95 transition flex items-center justify-center gap-1.5 shadow-sm">
-              <span>+1 Restock</span>
-            </button>
-          </div>
-
-          <!-- Edit Part & Print Bin QR Tag -->
-          <div class="grid grid-cols-2 gap-2.5">
-            <button onclick="editFromPriceResult()" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs active:scale-95 transition">
-              Edit Part Details
-            </button>
-            <button onclick="openQrModal(currentProductBarcode)" class="py-2.5 rounded-xl border border-slate-300 text-slate-800 font-bold text-xs hover:bg-slate-50 active:scale-95 transition flex items-center justify-center gap-1.5">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zm4 4h2v2h-2zm0-4h2v2h-2zm-4 4h2v2h-2z"/>
-              </svg>
-              Print QR Price Tag
-            </button>
-          </div>
-        </div>
-
-        <!-- Always-visible Scan Another Button -->
-        <button onclick="closePriceResult(); openScanner('check');" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm active:scale-95 transition">
-          Scan Another Part
-        </button>
-      </div>
-    </div>
-
-    <!-- ==================== MODAL 3: ADD / EDIT MOTORCYCLE PART ==================== -->
-    <div id="productModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[92vh] overflow-y-auto space-y-3.5">
-        <div class="flex items-center justify-between">
-          <h3 id="pm-title" class="text-lg font-black text-slate-900">Add Motorcycle Part</h3>
-          <button onclick="closeProductModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-
-        <form id="productForm" onsubmit="saveProduct(event)" class="space-y-3">
-          <input type="hidden" id="pm-editing-barcode" />
-
-          <!-- Barcode with mini scan button -->
-          <div>
-            <label class="text-xs font-bold text-slate-700">Barcode / Shelf QR Code *</label>
-            <div class="flex gap-2 mt-1">
-              <input id="pm-barcode" type="text" required placeholder="e.g. 3374650247228" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500" />
-              <button type="button" onclick="openScanner('fill')" class="px-3 rounded-xl bg-amber-100 text-amber-800 hover:bg-amber-200 font-extrabold text-xs flex items-center gap-1 active:scale-95">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2" />
-                </svg>
-                Scan
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <label class="text-xs font-bold text-slate-700">Part Name *</label>
-            <input id="pm-name" type="text" required placeholder="e.g. Motul Scooter LE 10W-40 800ml" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="text-xs font-bold text-slate-700">Brand</label>
-              <input id="pm-brand" type="text" list="brandSuggestions" placeholder="e.g. Motul, NGK, IRC" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
-              <datalist id="brandSuggestions">
-                <option value="Motul"></option>
-                <option value="Yamalube"></option>
-                <option value="Honda Genuine"></option>
-                <option value="IRC"></option>
-                <option value="NGK"></option>
-                <option value="Bosch"></option>
-                <option value="SSS"></option>
-                <option value="Bendix"></option>
-              </datalist>
-            </div>
-            <div>
-              <label class="text-xs font-bold text-slate-700">Category</label>
-              <input id="pm-category" type="text" list="categorySuggestions" placeholder="Select or type..." class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
-              <datalist id="categorySuggestions">
-                <option value="Engine Oil & Fluids"></option>
-                <option value="Tires & Tubes"></option>
-                <option value="Brakes & Suspension"></option>
-                <option value="Chains & Sprockets"></option>
-                <option value="Electrical & Lighting"></option>
-                <option value="Filters & Spark Plugs"></option>
-                <option value="Body & Accessories"></option>
-                <option value="Shop Consumables"></option>
-              </datalist>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="text-xs font-bold text-slate-700">Compatible Models / Fitment</label>
-              <input id="pm-fitment" type="text" placeholder="e.g. Click 125i/150i, NMAX, Universal" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
-            </div>
-            <div>
-              <label class="text-xs font-bold text-slate-700">Rack / Bin Location</label>
-              <input id="pm-bin" type="text" placeholder="e.g. Rack A2, Oil Shelf 1" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500" />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-3 gap-2.5">
-            <div>
-              <label class="text-[11px] font-bold text-slate-700">Selling Price (₱) *</label>
-              <input id="pm-selling" type="number" step="0.01" min="0" required placeholder="0.00" class="w-full mt-1 px-2.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-black text-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-500" />
-            </div>
-            <div>
-              <label class="text-[11px] font-bold text-slate-700">Install Fee (₱)</label>
-              <input id="pm-install" type="number" step="0.01" min="0" placeholder="0.00" class="w-full mt-1 px-2.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500" />
-            </div>
-            <div>
-              <label class="text-[11px] font-bold text-slate-700">Cost Price (₱)</label>
-              <input id="pm-cost" type="number" step="0.01" min="0" placeholder="0.00" class="w-full mt-1 px-2.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="text-xs font-bold text-slate-700">Stock Quantity *</label>
-              <input id="pm-qty" type="number" min="0" required placeholder="10" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-500" />
-            </div>
-            <div>
-              <label class="text-xs font-bold text-slate-700">Low-Stock Alert At</label>
-              <input id="pm-threshold" type="number" min="0" placeholder="5" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="text-xs font-bold text-slate-700">Shelf Life / Expiry</label>
-              <input id="pm-expiry" type="date" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
-            </div>
-            <div>
-              <label class="text-xs font-bold text-slate-700">Notes (optional)</label>
-              <input id="pm-notes" type="text" placeholder="e.g. Includes drain washer" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
-            </div>
-          </div>
-
-          <div class="pt-2 flex gap-2.5">
-            <button id="pm-delete-btn" type="button" onclick="deleteCurrentProduct()" class="hidden px-4 py-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-sm active:scale-95 transition">
-              Delete
-            </button>
-            <button type="submit" class="flex-1 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 font-black text-sm shadow-md active:scale-95 transition">
-              Save Motorcycle Part
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-
-    <!-- ==================== MODAL 4: EXISTING PART IN ADD MODE ==================== -->
-    <div id="existingModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
-      <div class="w-full max-w-sm bg-white rounded-3xl p-5 shadow-2xl space-y-4">
-        <div>
-          <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase">Part Already in Catalog</span>
-          <h3 id="ex-name" class="text-lg font-black text-slate-900 mt-1.5 leading-snug">Part</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Current stock: <strong id="ex-qty">0</strong> pcs • Price: <strong id="ex-price">₱0.00</strong></p>
-        </div>
-
-        <div class="space-y-2">
-          <button onclick="incrementExistingProduct(1)" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm active:scale-95 transition">
-            +1 Restock Part
-          </button>
-          <div class="flex gap-2">
-            <input id="ex-custom-qty" type="number" min="1" value="6" class="w-24 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-center" />
-            <button onclick="incrementExistingProduct(parseInt(document.getElementById('ex-custom-qty').value, 10) || 1)" class="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 font-extrabold text-sm active:scale-95 transition">
-              Add Delivery Qty
-            </button>
-          </div>
-          <button onclick="closeExistingModal(); openProductModal(currentProductBarcode);" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm active:scale-95 transition">
-            Edit Part Details
-          </button>
-          <button onclick="closeExistingModal()" class="w-full py-2 text-xs font-semibold text-slate-400 hover:text-slate-600">
-            Cancel
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ==================== MODAL 5: PRINTABLE BIN / SHELF QR TAG ==================== -->
-    <div id="qrModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
-      <div class="w-full max-w-xs bg-white rounded-3xl p-5 shadow-2xl space-y-4 text-center">
-        <div class="flex items-center justify-between">
-          <h3 class="text-base font-black text-slate-900">Shelf / Bin QR Price Tag</h3>
-          <button onclick="closeQrModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-
-        <div id="qr-print-area" class="p-4 rounded-2xl border-2 border-dashed border-slate-300 bg-white flex flex-col items-center gap-1.5">
-          <div id="qrCodeCanvas" class="bg-white p-1.5 rounded-lg"></div>
-          <div id="qr-label-name" class="text-sm font-black text-slate-900 leading-tight"></div>
-          <div id="qr-label-fitment" class="text-[11px] font-bold text-slate-600"></div>
-          <div id="qr-label-price" class="text-2xl font-black text-slate-950 mt-0.5"></div>
-          <div id="qr-label-code" class="text-[10px] font-mono text-slate-500"></div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2">
-          <button onclick="window.print()" class="py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs active:scale-95 transition">
-            Print QR Tag
-          </button>
-          <button onclick="closeQrModal()" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs active:scale-95 transition">
-            Done
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ==================== MODAL 6: ADD / RESTOCK CHOICE ==================== -->
-    <div id="addChoiceModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="text-base font-black text-slate-900">Add or Restock Part</h3>
-          <button onclick="closeAddChoiceModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-        <button onclick="closeAddChoiceModal(); openScanner('add');" class="w-full py-3.5 px-4 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm flex items-center gap-3 active:scale-[0.98] transition">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14" />
-          </svg>
-          <div class="text-left">
-            <div>Scan Part Box / Barcode</div>
-            <div class="text-[11px] font-semibold text-slate-800">Restock existing part or register new part</div>
-          </div>
-        </button>
-        <button onclick="closeAddChoiceModal(); openProductModal(null);" class="w-full py-3.5 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm flex items-center gap-3 active:scale-[0.98] transition">
-          <svg class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-          </svg>
-          <div class="text-left">
-            <div>Enter Part Manually</div>
-            <div class="text-[11px] font-medium text-slate-400">Type part name, bike fitment & price</div>
-          </div>
-        </button>
-      </div>
-    </div>
-
-    <!-- ==================== MODAL 7: STAFF / MECHANIC PIN UNLOCK ==================== -->
-    <div id="pinModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div class="w-full max-w-xs bg-slate-900 text-white rounded-3xl p-5 border border-slate-700 shadow-2xl space-y-4 text-center">
-        <div>
-          <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400 text-[10px] font-extrabold uppercase">Staff / Mechanic Access</span>
-          <h3 class="text-base font-black text-white mt-2">Enter Shop PIN</h3>
-          <p class="text-[11px] text-slate-400 mt-0.5">Unlocks wholesale cost, profit margin, bin locations & stock edits. (Default: <strong class="text-amber-400">1234</strong>)</p>
-        </div>
-
-        <input id="staffPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••" class="w-full px-4 py-3 rounded-2xl bg-slate-800 border border-slate-700 text-center text-2xl font-black tracking-[0.5em] text-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-500" onkeydown="if(event.key==='Enter') verifyStaffPin()" />
-
-        <div class="grid grid-cols-2 gap-2">
-          <button onclick="closePinModal()" class="py-2.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs active:scale-95 transition">
-            Cancel
-          </button>
-          <button onclick="verifyStaffPin()" class="py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs active:scale-95 transition">
-            Unlock
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ==================== TOAST NOTIFICATION ==================== -->
-    <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-2xl bg-slate-950 border border-amber-500/40 text-amber-300 text-xs font-bold shadow-xl max-w-[90vw] text-center transition-all"></div>
   </div>
 
-  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <!-- MODAL 1: SCANNER -->
+  <div id="scannerModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="w-full max-w-sm md:max-w-lg bg-slate-900 rounded-3xl overflow-hidden border border-slate-700/80 shadow-2xl flex flex-col max-h-[92vh]">
+      <div class="px-4 py-3 bg-slate-800/90 border-b border-slate-700 flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <h3 id="scannerTitle" class="text-sm font-black text-white truncate">Scan Part Code</h3>
+          <p id="scannerSubtitle" class="text-[11px] text-slate-300 truncate">Align code inside the box</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="torchBtn" type="button" title="Toggle Flash" class="w-9 h-9 rounded-xl bg-slate-700 hover:bg-slate-600 text-amber-300 flex items-center justify-center border border-slate-600 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </button>
+          <button id="closeScannerBtn" type="button" class="w-9 h-9 rounded-xl bg-slate-700 hover:bg-rose-600 text-white flex items-center justify-center transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-3.5 space-y-3 overflow-y-auto">
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-800 border border-slate-700">
+          <button id="modeQrBtn" type="button" class="py-2 rounded-xl text-xs font-extrabold transition bg-amber-500 text-slate-950">QR Code</button>
+          <button id="modeBarcodeBtn" type="button" class="py-2 rounded-xl text-xs font-extrabold transition text-slate-300 hover:text-white">Barcode</button>
+        </div>
+
+        <div id="qr-reader" class="w-full"></div>
+        <p id="scannerStatus" class="text-center text-[11px] text-slate-400">Starting camera...</p>
+
+        <div class="pt-1 space-y-1.5">
+          <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Manual Part Code / Barcode</label>
+          <div class="flex gap-2">
+            <input id="manualCodeInput" type="text" placeholder="e.g. 0087295143087" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:outline-none focus:ring-2 focus:ring-amber-400" />
+            <button id="manualGoBtn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs">Go</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: PRICE RESULT -->
+  <div id="priceResultModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-md md:max-w-lg bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span id="resCategory" class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-extrabold uppercase tracking-wider"></span>
+          <h3 id="resName" class="text-lg font-black text-slate-900 mt-1 leading-tight"></h3>
+          <p id="resMeta" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button id="closePriceBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200">
+          <div class="text-[11px] font-bold text-amber-800">Part Price</div>
+          <div id="resPrice" class="text-2xl font-black text-slate-900">₱0</div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+          <div class="text-[11px] font-bold text-slate-500">Install Fee</div>
+          <div id="resInstall" class="text-2xl font-black text-slate-900">₱0</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 text-xs">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-[10px] font-bold text-slate-400 uppercase">Bike Fitment</div>
+          <div id="resFitment" class="font-bold text-slate-800 mt-0.5"></div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-[10px] font-bold text-slate-400 uppercase">Stock / Bin</div>
+          <div id="resStockBin" class="font-bold text-slate-800 mt-0.5"></div>
+        </div>
+      </div>
+
+      <div id="resStaffInfo" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+        <b>Mechanic Only:</b> Cost Price <span id="resCost"></span> • Barcode: <code id="resBarcode"></code>
+      </div>
+
+      <div class="flex gap-2">
+        <button id="editPartBtn" type="button" class="flex-1 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs">Edit / Restock</button>
+        <button id="resDeleteBtn" type="button" class="hidden px-4 py-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs border border-rose-200">Remove</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: ADD / EDIT PART -->
+  <div id="productModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-md md:max-w-xl bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="productModalTitle" class="text-base font-black text-slate-900">Add New Part</h3>
+        <button id="closeProductBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+
+      <form id="productForm" class="space-y-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="font-bold text-slate-600">Barcode / SKU *</label>
+            <input id="pBarcode" required type="text" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-600">Brand</label>
+            <input id="pBrand" type="text" placeholder="NGK, Motul, Honda..." class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200" />
+          </div>
+        </div>
+
+        <div>
+          <label class="font-bold text-slate-600">Part Name *</label>
+          <input id="pName" required type="text" placeholder="e.g. NGK CPR8EA-9 Spark Plug" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="font-bold text-slate-600">Category</label>
+            <input id="pCategory" type="text" placeholder="Oils & Fluids, Brakes..." class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-600">Bin / Shelf Location</label>
+            <input id="pBin" type="text" placeholder="Drawer B1" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200" />
+          </div>
+        </div>
+
+        <div>
+          <label class="font-bold text-slate-600">Bike Fitment</label>
+          <input id="pFitment" type="text" placeholder="Honda Click 125 / Yamaha Mio..." class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200" />
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="font-bold text-slate-600">Price (₱) *</label>
+            <input id="pPrice" required type="number" step="0.01" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-600">Install Fee (₱)</label>
+            <input id="pInstall" type="number" step="0.01" value="0" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-600">Cost (₱)</label>
+            <input id="pCost" type="number" step="0.01" value="0" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="font-bold text-slate-600">Qty *</label>
+            <input id="pQty" required type="number" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-600">Low Stock Alert</label>
+            <input id="pLow" type="number" value="5" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-600">Expiry Date</label>
+            <input id="pExpiry" type="date" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200" />
+          </div>
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button type="submit" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs shadow-sm">Save Part</button>
+          <button id="cancelProductBtn" type="button" class="px-4 py-3 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: ADD CHOICE -->
+  <div id="addChoiceModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-3xl p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-slate-900">Add / Restock Part</h3>
+        <button id="closeAddChoiceBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+      <button id="choiceScanBtn" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm flex items-center justify-center gap-2">
+        <span>Scan Box Barcode / QR</span>
+      </button>
+      <button id="choiceManualBtn" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm">
+        Enter Part Details Manually
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL 5: PIN -->
+  <div id="pinModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-xs bg-white rounded-3xl p-5 shadow-2xl space-y-4 text-center">
+      <h3 class="text-base font-black text-slate-900">Mechanic Mode PIN</h3>
+      <p class="text-xs text-slate-500">Enter your shop PIN to unlock cost prices & delete actions. <span class="text-slate-400">(Default: 1234)</span></p>
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••" class="w-full text-center tracking-widest text-xl font-black px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+      <div class="flex gap-2">
+        <button id="closePinBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">Cancel</button>
+        <button id="verifyPinBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-2xl border border-slate-700 max-w-[90vw] text-center"></div>
+
   <script>
-    // Storage Keys
-    const STORAGE_INVENTORY = 'motoscan_inventory_v1';
-    const STORAGE_RECENT = 'motoscan_recent_v1';
-    const STORAGE_SHEET_URL = 'motoscan_sheet_url_v1';
-    const STORAGE_SCRIPT_URL = 'motoscan_script_url_v1';
-    const STORAGE_AUTO_SYNC = 'motoscan_auto_sync_v1';
-    const STORAGE_LAST_SYNC = 'motoscan_last_sync_v1';
+    const STORAGE_KEY = 'motoscan_parts_v1';
+    const RECENT_KEY = 'motoscan_recent_v1';
+    const SYNC_KEY = 'motoscan_sync_config_v1';
+    const PIN_KEY = 'motoscan_staff_pin_v1';
     const DEFAULT_STAFF_PIN = '1234';
 
-    // 6 Realistic Philippine Motorcycle Repair Shop & Parts Counter Items
-    const SAMPLE_PRODUCTS = [
-      {
-        barcode: '3374650247228',
-        name: 'Motul Scooter LE 10W-40 4T Engine Oil (800ml)',
-        brand: 'Motul',
-        category: 'Engine Oil & Fluids',
-        fitment: 'Honda Click 125i/150i, Yamaha Mio i125, NMAX, Aerox',
-        bin: 'Oil Shelf 1',
-        selling_price: 340.00,
-        install_fee: 50.00,
-        cost_price: 255.00,
-        quantity: 24,
-        low_stock_threshold: 8,
-        expiration_date: '2028-08-15',
-        notes: 'Free drain plug washer on oil change'
-      },
-      {
-        barcode: '0087295143087',
-        name: 'NGK CPR8EA-9 Standard Spark Plug',
-        brand: 'NGK',
-        category: 'Filters & Spark Plugs',
-        fitment: 'Honda Click 125i/150i, Beat FI, RS150, Sniper 150',
-        bin: 'Drawer B1',
-        selling_price: 165.00,
-        install_fee: 50.00,
-        cost_price: 110.00,
-        quantity: 35,
-        low_stock_threshold: 10,
-        expiration_date: '',
-        notes: 'Check gap before install'
-      },
-      {
-        barcode: '4809012345012',
-        name: 'Honda Genuine V-Belt & Roller Set (KZR)',
-        brand: 'Honda Genuine',
-        category: 'Chains & Sprockets',
-        fitment: 'Honda Click 125i / 150i (V1 / V2 / V3)',
-        bin: 'Rack C3',
-        selling_price: 1150.00,
-        install_fee: 250.00,
-        cost_price: 880.00,
-        quantity: 4,
-        low_stock_threshold: 5,
-        expiration_date: '',
-        notes: 'CVT cleaning recommended with install'
-      },
-      {
-        barcode: '4909449468123',
-        name: 'IRC NR73 Tubeless Tire 80/90-14',
-        brand: 'IRC',
-        category: 'Tires & Tubes',
-        fitment: 'Honda Click, Beat, Yamaha Mio Sporty / Soul i125',
-        bin: 'Tire Rack A',
-        selling_price: 1380.00,
-        install_fee: 120.00,
-        cost_price: 1050.00,
-        quantity: 9,
-        low_stock_threshold: 4,
-        expiration_date: '',
-        notes: 'Includes free tire sealant top-up promo'
-      },
-      {
-        barcode: '4524082150914',
-        name: 'Bendix MD45 Front Disc Brake Pad Set',
-        brand: 'Bendix',
-        category: 'Brakes & Suspension',
-        fitment: 'Yamaha NMAX 155, Aerox 155, Sniper 150/155',
-        bin: 'Rack B2',
-        selling_price: 380.00,
-        install_fee: 100.00,
-        cost_price: 260.00,
-        quantity: 3,
-        low_stock_threshold: 6,
-        expiration_date: '',
-        notes: 'Low stock - reorder from supplier'
-      },
-      {
-        barcode: '9555123404289',
-        name: 'SSS 428H-122L Heavy Duty Gold Drive Chain',
-        brand: 'SSS',
-        category: 'Chains & Sprockets',
-        fitment: 'Honda TMX 125/155, XRM 125, Suzuki Raider R150, Barako',
-        bin: 'Rack C1',
-        selling_price: 690.00,
-        install_fee: 150.00,
-        cost_price: 495.00,
-        quantity: 14,
-        low_stock_threshold: 5,
-        expiration_date: '',
-        notes: 'Cut to length per bike sprocket setup'
-      }
+    const DEFAULT_PARTS = [
+      { barcode: '0087295143087', name: 'NGK CPR8EA-9 Spark Plug', brand: 'NGK', category: 'Filters & Spark Plugs', fitment: 'Honda Click 125 / Beat / Wave', bin: 'Drawer B1', price: 165, install_fee: 50, cost: 110, qty: 35, low_stock: 10, expiry: '', updated_at: new Date().toISOString() },
+      { barcode: '3374650247228', name: 'Motul Scooter Expert LE 10W-40 1L', brand: 'Motul', category: 'Oils & Fluids', fitment: 'Universal 4T Scooter', bin: 'Rack A1', price: 420, install_fee: 80, cost: 310, qty: 18, low_stock: 6, expiry: '2028-06-30', updated_at: new Date().toISOString() },
+      { barcode: '4909449492314', name: 'Daytona Brake Pads Front', brand: 'Daytona', category: 'Brakes', fitment: 'Yamaha NMAX / Aerox', bin: 'Shelf C2', price: 580, install_fee: 150, cost: 390, qty: 4, low_stock: 5, expiry: '', updated_at: new Date().toISOString() },
+      { barcode: '4525516330183', name: 'DID 428HD Heavy Duty Chain 120L', brand: 'DID', category: 'Drive & Chains', fitment: 'Honda TMX / Suzuki Raider', bin: 'Shelf D1', price: 890, install_fee: 200, cost: 640, qty: 9, low_stock: 4, expiry: '', updated_at: new Date().toISOString() },
     ];
 
-    // App State
-    let inventory = [];
-    let recentChecks = [];
-    let activeFilter = 'all';
-    let staffMode = false;
-    let currentProductBarcode = null;
-    let scannerMode = 'check';
-    let html5QrCode = null;
-    let isScannerRunning = false;
+    const APPS_SCRIPT_TEMPLATE = `const SHEET_NAME = 'Parts';
+const HEADERS = ['barcode','name','brand','category','fitment','bin','price','install_fee','cost','qty','low_stock','expiry','updated_at'];
 
-    // ==================== INITIALIZATION ====================
-    document.addEventListener('DOMContentLoaded', () => {
-      loadState();
-      renderAll();
-    });
+function normalizeCode(v) {
+  return String(v || '').trim().replace(/^'+/, '').replace(/^0+/, '') || '0';
+}
 
-    function loadState() {
-      try {
-        const saved = localStorage.getItem(STORAGE_INVENTORY);
-        inventory = saved ? JSON.parse(saved) : [...SAMPLE_PRODUCTS];
-        if (!saved) saveInventory();
+function getSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(SHEET_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(SHEET_NAME);
+    sh.appendRow(HEADERS);
+  }
+  return sh;
+}
 
-        const savedRecent = localStorage.getItem(STORAGE_RECENT);
-        recentChecks = savedRecent ? JSON.parse(savedRecent) : [];
+function doGet(e) {
+  const sh = getSheet();
+  const p = (e && e.parameter) || {};
+  const cb = String(p.callback || '').replace(/[^a-zA-Z0-9_$.]/g, '');
 
-        document.getElementById('sheetUrlInput').value = localStorage.getItem(STORAGE_SHEET_URL) || '';
-        document.getElementById('appsScriptUrlInput').value = localStorage.getItem(STORAGE_SCRIPT_URL) || '';
-        document.getElementById('autoSyncToggle').checked = localStorage.getItem(STORAGE_AUTO_SYNC) === 'true';
+  if (p.op === 'push_all' || p.op === 'upsert' || p.op === 'delete') {
+    let resObj;
+    try {
+      const parsedData = p.data ? JSON.parse(p.data) : null;
+      resObj = applyPayload({
+        action: p.op,
+        barcode: p.barcode,
+        part: p.op === 'upsert' ? parsedData : null,
+        parts: p.op === 'push_all' ? (Array.isArray(parsedData) ? parsedData : []) : []
+      });
+    } catch (err) {
+      resObj = { ok: false, error: 'Invalid JSONP data: ' + err.message };
+    }
+    const body = cb ? \`\${cb}(\${JSON.stringify(resObj)});\` : JSON.stringify(resObj);
+    return ContentService.createTextOutput(body).setMimeType(cb ? ContentService.MimeType.JAVASCRIPT : ContentService.MimeType.JSON);
+  }
 
-        const lastSync = localStorage.getItem(STORAGE_LAST_SYNC);
-        document.getElementById('lastSyncedLabel').textContent = lastSync || 'Not synced yet';
-      } catch (e) {
-        inventory = [...SAMPLE_PRODUCTS];
+  const rows = sh.getDataRange().getValues();
+  const parts = rows.length <= 1 ? [] : rows.slice(1).filter(r => r[0] !== '').map(r => {
+    const obj = {};
+    HEADERS.forEach((h, i) => obj[h] = h === 'barcode' ? String(r[i]).replace(/^'+/, '') : r[i]);
+    return obj;
+  });
+  const payload = { ok: true, parts };
+  const out = cb ? \`\${cb}(\${JSON.stringify(payload)});\` : JSON.stringify(payload);
+  return ContentService.createTextOutput(out).setMimeType(cb ? ContentService.MimeType.JAVASCRIPT : ContentService.MimeType.JSON);
+}
+
+function applyPayload(payload) {
+  const sh = getSheet();
+  const action = payload.action;
+  const cache = CacheService.getScriptCache();
+
+  if (action === 'push_all') {
+    const parts = payload.parts || [];
+    sh.clearContents();
+    sh.appendRow(HEADERS);
+    parts.forEach(p => sh.appendRow(HEADERS.map(h => h === 'barcode' ? "'" + String(p[h] || '') : (p[h] ?? ''))));
+    return { ok: true, count: parts.length };
+  }
+  if (action === 'push_start') {
+    const sessionId = String(payload.sessionId || '');
+    const totalChunks = Number(payload.totalChunks || 0);
+    if (!sessionId || !totalChunks) return { ok: false, error: 'Missing push session' };
+    cache.put('motoscan_' + sessionId + '_meta', JSON.stringify({ totalChunks }), 600);
+    return { ok: true, sessionId };
+  }
+  if (action === 'push_chunk') {
+    const sessionId = String(payload.sessionId || '');
+    const index = Number(payload.index ?? -1);
+    const chunk = Array.isArray(payload.chunk) ? payload.chunk : [];
+    if (!sessionId || index < 0) return { ok: false, error: 'Invalid chunk' };
+    cache.put('motoscan_' + sessionId + '_' + index, JSON.stringify(chunk), 600);
+    return { ok: true, index };
+  }
+  if (action === 'push_commit') {
+    const sessionId = String(payload.sessionId || '');
+    const totalChunks = Number(payload.totalChunks || 0);
+    if (!sessionId || !totalChunks) return { ok: false, error: 'Missing commit metadata' };
+    const allParts = [];
+    for (let i = 0; i < totalChunks; i++) {
+      const raw = cache.get('motoscan_' + sessionId + '_' + i);
+      if (!raw) return { ok: false, error: 'Missing chunk ' + i };
+      allParts.push.apply(allParts, JSON.parse(raw));
+    }
+    sh.clearContents();
+    sh.appendRow(HEADERS);
+    allParts.forEach(p => sh.appendRow(HEADERS.map(h => h === 'barcode' ? "'" + String(p[h] || '') : (p[h] ?? ''))));
+    for (let i = 0; i < totalChunks; i++) cache.remove('motoscan_' + sessionId + '_' + i);
+    cache.remove('motoscan_' + sessionId + '_meta');
+    return { ok: true, count: allParts.length };
+  }
+  if (action === 'upsert' && payload.part) {
+    const p = payload.part;
+    const target = normalizeCode(p.barcode);
+    const data = sh.getDataRange().getValues();
+    let updated = false;
+    for (let i = 1; i < data.length; i++) {
+      if (normalizeCode(data[i][0]) === target) {
+        sh.getRange(i + 1, 1, 1, HEADERS.length).setValues([HEADERS.map(h => h === 'barcode' ? "'" + String(p[h] || '') : (p[h] ?? ''))]);
+        updated = true;
       }
     }
-
-    function saveInventory() {
-      localStorage.setItem(STORAGE_INVENTORY, JSON.stringify(inventory));
+    if (!updated) sh.appendRow(HEADERS.map(h => h === 'barcode' ? "'" + String(p[h] || '') : (p[h] ?? '')));
+    return { ok: true, updated };
+  }
+  if (action === 'delete' && payload.barcode) {
+    const target = normalizeCode(payload.barcode);
+    const data = sh.getDataRange().getValues();
+    let removed = 0;
+    for (let i = data.length - 1; i >= 1; i--) {
+      if (normalizeCode(data[i][0]) === target) {
+        sh.deleteRow(i + 1);
+        removed++;
+      }
     }
+    return { ok: true, removed };
+  }
+  return { ok: false, error: 'Unknown action' };
+}
 
-    function saveRecent() {
-      localStorage.setItem(STORAGE_RECENT, JSON.stringify(recentChecks.slice(0, 8)));
+function doPost(e) {
+  const payload = JSON.parse(e.postData.contents || '{}');
+  const resObj = applyPayload(payload);
+  return ContentService.createTextOutput(JSON.stringify(resObj)).setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    let parts = [];
+    let recentChecks = [];
+    let syncConfig = { scriptUrl: '', autoSync: false, lastSync: '' };
+    let isStaffMode = false;
+    let inventoryFilter = 'all';
+    let currentPartBarcode = null;
+    let scannerMode = 'check';
+    let scanFormatMode = 'qr';
+    let html5QrCode = null;
+    let isTorchOn = false;
+    let toastTimer = null;
+
+    function normalizeBarcode(code) {
+      return String(code || '').trim().replace(/^'+/, '').replace(/^0+/, '') || '0';
     }
-
-    function saveAppsScriptSettings() {
-      localStorage.setItem(STORAGE_SCRIPT_URL, document.getElementById('appsScriptUrlInput').value.trim());
-      localStorage.setItem(STORAGE_AUTO_SYNC, document.getElementById('autoSyncToggle').checked ? 'true' : 'false');
+    function findPart(code) {
+      const target = normalizeBarcode(code);
+      return parts.find(p => normalizeBarcode(p.barcode) === target);
     }
-
-    function renderAll() {
-      renderStats();
-      renderQuickTestChips();
-      renderRecentChecks();
-      renderInventoryFilters();
-      renderInventory();
-      document.getElementById('syncItemCount').textContent = inventory.length;
-    }
-
-    // ==================== HELPERS ====================
-    function formatPHP(val) {
-      const num = Number(val) || 0;
-      return '₱' + num.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-
-    function getExpiryStatus(dateStr) {
-      if (!dateStr) return null;
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const exp = new Date(dateStr + 'T00:00:00');
-      if (isNaN(exp.getTime())) return null;
-      const diffDays = Math.ceil((exp - today) / (1000 * 60 * 60 * 24));
-      if (diffDays < 0) return { label: `Expired (${Math.abs(diffDays)}d ago)`, type: 'expired' };
-      if (diffDays <= 45) return { label: `Expires in ${diffDays}d`, type: 'soon' };
-      return { label: exp.toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }), type: 'ok' };
-    }
-
-    function isLowStock(p) {
-      const thresh = p.low_stock_threshold !== undefined && p.low_stock_threshold !== '' ? Number(p.low_stock_threshold) : 5;
-      return Number(p.quantity) <= thresh;
-    }
-
-    function showToast(msg, duration = 2600) {
+    function showToast(msg, duration = 2800) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), duration);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), duration);
+    }
+    function getSavedPin() {
+      return localStorage.getItem(PIN_KEY) || DEFAULT_STAFF_PIN;
     }
 
-    // ==================== NAVIGATION & PIN-LOCKED STAFF MODE ====================
+    function loadAllData() {
+      try {
+        const rawParts = localStorage.getItem(STORAGE_KEY);
+        parts = rawParts ? JSON.parse(rawParts) : DEFAULT_PARTS;
+        const rawRecent = localStorage.getItem(RECENT_KEY);
+        recentChecks = rawRecent ? JSON.parse(rawRecent) : [];
+        const rawSync = localStorage.getItem(SYNC_KEY);
+        if (rawSync) syncConfig = { ...syncConfig, ...JSON.parse(rawSync) };
+      } catch (e) {
+        parts = DEFAULT_PARTS;
+      }
+      const trimmedUrl = (syncConfig && typeof syncConfig.scriptUrl === 'string') ? syncConfig.scriptUrl.trim() : '';
+      syncConfig.scriptUrl = /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec(\?.*)?$/i.test(trimmedUrl) ? trimmedUrl : '';
+      localStorage.setItem(SYNC_KEY, JSON.stringify(syncConfig));
+      document.getElementById('scriptUrlInput').value = syncConfig.scriptUrl;
+      document.getElementById('autoSyncToggle').checked = !!syncConfig.autoSync;
+      document.getElementById('appsScriptCode').textContent = APPS_SCRIPT_TEMPLATE;
+      updateSyncStatusUI();
+      renderAll();
+    }
+
+    function saveParts() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(parts));
+      updateSyncStatusUI();
+      renderAll();
+    }
+    function saveRecent() {
+      localStorage.setItem(RECENT_KEY, JSON.stringify(recentChecks.slice(0, 8)));
+    }
+    function saveSyncConfig() {
+      syncConfig.scriptUrl = document.getElementById('scriptUrlInput').value.trim();
+      syncConfig.autoSync = document.getElementById('autoSyncToggle').checked;
+      localStorage.setItem(SYNC_KEY, JSON.stringify(syncConfig));
+    }
+    function updateSyncStatusUI() {
+      document.getElementById('syncPartCount').textContent = parts.length;
+      document.getElementById('lastSyncText').textContent = syncConfig.lastSync ? new Date(syncConfig.lastSync).toLocaleString() : 'Not synced yet';
+    }
+
     function switchTab(tab) {
       ['home', 'inventory', 'sync'].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
-        const navBtn = document.getElementById(`nav-${t}`);
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        const nav = document.getElementById('nav-' + t);
         if (t === tab) {
-          navBtn.classList.add('text-amber-400', 'font-extrabold');
-          navBtn.classList.remove('text-slate-400', 'font-semibold');
+          nav.classList.add('text-amber-400', 'font-extrabold');
+          nav.classList.remove('text-slate-400', 'font-bold');
         } else {
-          navBtn.classList.remove('text-amber-400', 'font-extrabold');
-          navBtn.classList.add('text-slate-400', 'font-semibold');
+          nav.classList.remove('text-amber-400', 'font-extrabold');
+          nav.classList.add('text-slate-400', 'font-bold');
         }
       });
+      if (tab === 'inventory') renderInventory();
     }
 
-    function goToInventoryFilter(filter) {
-      activeFilter = filter;
-      switchTab('inventory');
-      renderInventoryFilters();
+    function setInventoryFilter(f) {
+      inventoryFilter = f;
+      ['all', 'low', 'expiring'].forEach(k => {
+        const b = document.getElementById('filter-' + k);
+        b.className = k === f
+          ? 'px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white whitespace-nowrap'
+          : 'px-3 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 whitespace-nowrap';
+      });
       renderInventory();
     }
 
-    function handleStaffModeClick() {
-      if (staffMode) {
-        // Switching back to Customer View needs no PIN
-        setStaffMode(false);
-      } else {
-        // Require PIN to unlock Staff / Mechanic Mode
-        document.getElementById('staffPinInput').value = '';
-        document.getElementById('pinModal').classList.remove('hidden');
-        setTimeout(() => document.getElementById('staffPinInput').focus(), 80);
-      }
+    function isExpiringSoon(expiry) {
+      if (!expiry) return false;
+      return (new Date(expiry) - new Date()) / (1000 * 60 * 60 * 24) <= 90;
     }
 
-    function closePinModal() {
-      document.getElementById('pinModal').classList.add('hidden');
-    }
+    function renderAll() {
+      document.getElementById('stat-total').textContent = parts.length;
+      document.getElementById('stat-low').textContent = parts.filter(p => Number(p.qty) <= Number(p.low_stock || 5)).length;
+      document.getElementById('stat-expiring').textContent = parts.filter(p => isExpiringSoon(p.expiry)).length;
 
-    function verifyStaffPin() {
-      const entered = document.getElementById('staffPinInput').value.trim();
-      if (entered === DEFAULT_STAFF_PIN) {
-        closePinModal();
-        setStaffMode(true);
+      const chips = document.getElementById('quickTestChips');
+      chips.innerHTML = '';
+      parts.slice(0, 4).forEach(p => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-900 text-[11px] font-bold border border-slate-200 transition';
+        btn.textContent = p.name.split(' ').slice(0, 2).join(' ');
+        btn.addEventListener('click', () => handleScannedCode(p.barcode, 'check'));
+        chips.appendChild(btn);
+      });
+
+      const rec = document.getElementById('recentChecksList');
+      rec.innerHTML = '';
+      if (!recentChecks.length) {
+        rec.innerHTML = '<div class="bg-white rounded-2xl p-4 border border-slate-200 text-center text-xs text-slate-400">No recent scans yet. Tap Scan to Check Price above.</div>';
       } else {
-        showToast('Incorrect PIN (Default shop PIN: 1234)');
-        document.getElementById('staffPinInput').value = '';
+        recentChecks.forEach(item => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'w-full bg-white rounded-2xl p-3 border border-slate-200 hover:border-amber-400 shadow-sm flex items-center justify-between text-left transition';
+          btn.innerHTML = `
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-slate-900 truncate">${item.name}</div>
+              <div class="text-[10px] text-slate-500">${item.fitment || 'Universal'}</div>
+            </div>
+            <div class="text-right shrink-0 ml-2">
+              <div class="text-sm font-black text-amber-600">₱${Number(item.price).toLocaleString()}</div>
+              <div class="text-[10px] text-slate-400">${item.qty} in stock</div>
+            </div>`;
+          btn.addEventListener('click', () => handleScannedCode(item.barcode, 'check'));
+          rec.appendChild(btn);
+        });
       }
-    }
-
-    function setStaffMode(enabled) {
-      staffMode = enabled;
-      const btn = document.getElementById('staffModeToggle');
-      const dot = document.getElementById('staffModeDot');
-      const lbl = document.getElementById('staffModeLabel');
-
-      if (staffMode) {
-        btn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-extrabold border transition-all active:scale-95 bg-amber-500 text-slate-950 border-amber-400';
-        dot.className = 'w-2 h-2 rounded-full bg-slate-950';
-        lbl.textContent = 'Mechanic';
-        showToast('Mechanic / Staff Mode ON — Cost, Bin & Stock edits unlocked');
-      } else {
-        btn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-bold border transition-all active:scale-95 bg-slate-800 text-slate-200 border-slate-700';
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-        lbl.textContent = 'Customer';
-        showToast('Customer View ON — Wholesale cost & stock edits locked');
-      }
-
       renderInventory();
-      if (!document.getElementById('priceResultModal').classList.contains('hidden') && currentProductBarcode) {
-        openPriceResult(currentProductBarcode);
-      }
-    }
-
-    // ==================== HOME SCREEN RENDERING ====================
-    function renderStats() {
-      const total = inventory.length;
-      const low = inventory.filter(isLowStock).length;
-      const expiring = inventory.filter(p => {
-        const s = getExpiryStatus(p.expiration_date);
-        return s && (s.type === 'soon' || s.type === 'expired');
-      }).length;
-
-      document.getElementById('stat-total').textContent = total;
-      document.getElementById('stat-low').textContent = low;
-      document.getElementById('stat-expiring').textContent = expiring;
-    }
-
-    function renderQuickTestChips() {
-      const container = document.getElementById('quickTestChips');
-      container.innerHTML = inventory.slice(0, 6).map(p => `
-        <button onclick="handleScannedCode('${escapeAttr(p.barcode)}', 'check')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-amber-100 hover:text-amber-900 text-slate-800 text-[11px] font-bold transition active:scale-95 truncate max-w-full border border-slate-200/80">
-          ${escapeHtml(p.brand ? p.brand + ' • ' : '')}${escapeHtml(p.name.split('(')[0].trim())}
-        </button>
-      `).join('');
-    }
-
-    function renderRecentChecks() {
-      const container = document.getElementById('recentChecksList');
-      if (recentChecks.length === 0) {
-        container.innerHTML = `
-          <div class="bg-white rounded-2xl p-4 border border-dashed border-slate-300 text-center text-xs text-slate-400">
-            No recent scans yet. Tap <strong>Scan to Check Price</strong> above!
-          </div>`;
-        return;
-      }
-      container.innerHTML = recentChecks.map(item => `
-        <button onclick="openPriceResult('${escapeAttr(item.barcode)}')" class="w-full bg-white rounded-2xl p-3 border border-slate-200 shadow-sm flex items-center justify-between text-left hover:border-amber-400 active:scale-[0.99] transition">
-          <div class="min-w-0 pr-3">
-            <div class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(item.name)}</div>
-            <div class="text-[11px] text-slate-500 truncate mt-0.5">${escapeHtml(item.fitment || item.barcode)} • ${escapeHtml(item.time)}</div>
-          </div>
-          <div class="text-base font-black text-amber-600 shrink-0">${formatPHP(item.selling_price)}</div>
-        </button>
-      `).join('');
-    }
-
-    function clearRecentChecks() {
-      recentChecks = [];
-      saveRecent();
-      renderRecentChecks();
-    }
-
-    // ==================== INVENTORY LIST RENDERING ====================
-    function renderInventoryFilters() {
-      const defaultCats = [
-        'Engine Oil & Fluids',
-        'Tires & Tubes',
-        'Brakes & Suspension',
-        'Chains & Sprockets',
-        'Electrical & Lighting',
-        'Filters & Spark Plugs',
-        'Body & Accessories',
-        'Shop Consumables'
-      ];
-      const existingCats = [...new Set(inventory.map(p => p.category).filter(Boolean))];
-      const allCats = [...new Set([...defaultCats.filter(c => existingCats.includes(c)), ...existingCats])];
-
-      const filters = [
-        { id: 'all', label: 'All Parts' },
-        { id: 'low', label: 'Low Stock' },
-        { id: 'expiring', label: 'Shelf Life' },
-        ...allCats.map(c => ({ id: 'cat:' + c, label: c }))
-      ];
-
-      document.getElementById('inventoryFilters').innerHTML = filters.map(f => {
-        const active = activeFilter === f.id;
-        return `
-          <button onclick="activeFilter='${escapeAttr(f.id)}'; renderInventoryFilters(); renderInventory();" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-extrabold transition active:scale-95 ${active ? 'bg-slate-900 text-amber-400 shadow-sm' : 'bg-white text-slate-700 border border-slate-200'}">
-            ${escapeHtml(f.label)}
-          </button>`;
-      }).join('');
     }
 
     function renderInventory() {
-      const q = (document.getElementById('inventorySearch').value || '').trim().toLowerCase();
-      let list = inventory.filter(p => {
-        if (q) {
-          const hay = `${p.name} ${p.brand || ''} ${p.fitment || ''} ${p.bin || ''} ${p.barcode} ${p.category || ''}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        if (activeFilter === 'low') return isLowStock(p);
-        if (activeFilter === 'expiring') {
-          const s = getExpiryStatus(p.expiration_date);
-          return s && (s.type === 'soon' || s.type === 'expired');
-        }
-        if (activeFilter.startsWith('cat:')) {
-          return p.category === activeFilter.slice(4);
-        }
-        return true;
+      const q = (document.getElementById('invSearch')?.value || '').trim().toLowerCase();
+      const list = parts.filter(p => {
+        if (inventoryFilter === 'low' && Number(p.qty) > Number(p.low_stock || 5)) return false;
+        if (inventoryFilter === 'expiring' && !isExpiringSoon(p.expiry)) return false;
+        if (!q) return true;
+        return [p.name, p.brand, p.category, p.fitment, p.bin, p.barcode].join(' ').toLowerCase().includes(q);
       });
-
       const container = document.getElementById('inventoryList');
-      if (list.length === 0) {
-        container.innerHTML = `
-          <div class="bg-white rounded-2xl p-6 border border-dashed border-slate-300 text-center space-y-1">
-            <div class="text-sm font-extrabold text-slate-700">No motorcycle parts found</div>
-            <div class="text-xs text-slate-400">Try searching another bike model, brand, or add a new part.</div>
-          </div>`;
+      container.innerHTML = '';
+      if (!list.length) {
+        container.innerHTML = '<div class="col-span-full bg-white rounded-2xl p-6 border border-slate-200 text-center text-xs text-slate-400">No matching parts found.</div>';
         return;
       }
-
-      container.innerHTML = list.map(p => {
-        const low = isLowStock(p);
-        const out = Number(p.quantity) <= 0;
-        const exp = getExpiryStatus(p.expiration_date);
-        const expBadge = exp && (exp.type === 'soon' || exp.type === 'expired')
-          ? `<span class="px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700 text-[10px] font-extrabold">${escapeHtml(exp.label)}</span>`
-          : '';
-        const stockBadge = out
-          ? `<span class="px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700 text-[10px] font-extrabold">Out of Stock</span>`
-          : low
-            ? `<span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-extrabold">Low: ${p.quantity} pcs</span>`
-            : `<span class="px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">${p.quantity} in stock</span>`;
-
-        const binTag = staffMode && p.bin
-          ? `<span class="px-1.5 py-0.5 rounded-md bg-slate-800 text-amber-400 text-[10px] font-mono font-bold">${escapeHtml(p.bin)}</span>`
-          : '';
-
-        return `
-          <button onclick="openPriceResult('${escapeAttr(p.barcode)}')" class="w-full bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm flex items-center justify-between text-left hover:border-amber-400 active:scale-[0.99] transition">
-            <div class="min-w-0 pr-3 space-y-1">
-              <div class="flex items-center gap-1.5">
-                ${p.brand ? `<span class="text-[10px] font-black uppercase tracking-wider text-amber-700">${escapeHtml(p.brand)}</span>` : ''}
-                ${binTag}
-              </div>
-              <div class="text-sm font-extrabold text-slate-900 leading-snug truncate">${escapeHtml(p.name)}</div>
-              ${p.fitment ? `<div class="text-[11px] font-semibold text-slate-600 truncate">Fits: ${escapeHtml(p.fitment)}</div>` : ''}
-              <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
-                ${stockBadge}
-                ${expBadge}
-              </div>
+      list.forEach(p => {
+        const low = Number(p.qty) <= Number(p.low_stock || 5);
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'bg-white rounded-2xl p-3.5 border border-slate-200 hover:border-amber-400 shadow-sm text-left flex flex-col justify-between gap-2 transition';
+        card.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div class="text-xs font-black text-slate-900 leading-snug">${p.name}</div>
+              <span class="px-2 py-0.5 rounded-lg text-[10px] font-black shrink-0 ${low ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${p.qty} pcs</span>
             </div>
-            <div class="text-right shrink-0">
-              <div class="text-lg font-black text-slate-900">${formatPHP(p.selling_price)}</div>
-              ${Number(p.install_fee) > 0 ? `<div class="text-[10px] font-bold text-amber-700">+${formatPHP(p.install_fee)} install</div>` : ''}
-            </div>
-          </button>`;
-      }).join('');
+            <div class="text-[11px] text-slate-500 mt-0.5">${p.brand || 'Generic'} • ${p.bin || 'No Bin'}</div>
+            <div class="text-[10px] text-slate-400 mt-1 truncate">${p.fitment || 'Universal fitment'}</div>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+            <span class="text-base font-black text-slate-900">₱${Number(p.price).toLocaleString()}</span>
+            <span class="text-[10px] font-bold text-amber-600">+₱${Number(p.install_fee || 0)} install</span>
+          </div>`;
+        card.addEventListener('click', () => openPriceModal(p.barcode));
+        container.appendChild(card);
+      });
     }
 
-    // ==================== LIVE CAMERA SCANNER ====================
+    function handleStaffModeClick() {
+      if (isStaffMode) {
+        isStaffMode = false;
+        document.getElementById('staffDot').className = 'w-2 h-2 rounded-full bg-emerald-400';
+        document.getElementById('staffLabel').textContent = 'Customer';
+        showToast('Switched to Customer View');
+      } else {
+        document.getElementById('pinInput').value = '';
+        document.getElementById('pinModal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('pinInput').focus(), 100);
+      }
+    }
+
+    function verifyStaffPin() {
+      if (document.getElementById('pinInput').value.trim() === getSavedPin()) {
+        isStaffMode = true;
+        document.getElementById('staffDot').className = 'w-2 h-2 rounded-full bg-amber-400';
+        document.getElementById('staffLabel').textContent = 'Mechanic';
+        document.getElementById('pinModal').classList.add('hidden');
+        showToast('Mechanic Mode unlocked');
+      } else {
+        showToast('Incorrect PIN');
+      }
+    }
+
+    function changeStaffPin() {
+      const cur = document.getElementById('currentPinInput').value.trim();
+      const nw = document.getElementById('newPinInput').value.trim();
+      if (cur !== getSavedPin()) return showToast('Current PIN is incorrect');
+      if (!/^\d{4,6}$/.test(nw)) return showToast('New PIN must be 4–6 digits');
+      localStorage.setItem(PIN_KEY, nw);
+      document.getElementById('currentPinInput').value = '';
+      document.getElementById('newPinInput').value = '';
+      showToast('Mechanic PIN updated!');
+    }
+
     function openScanner(mode = 'check') {
       scannerMode = mode;
-      const modal = document.getElementById('scannerModal');
-      const title = document.getElementById('scannerTitle');
-      const errBox = document.getElementById('cameraErrorBox');
-
-      title.textContent = mode === 'check'
-        ? 'Scan Part QR / Barcode'
-        : mode === 'add'
-          ? 'Scan Part to Add / Restock'
-          : 'Scan Barcode';
-
-      errBox.classList.add('hidden');
-      document.getElementById('manualBarcodeInput').value = '';
-      modal.classList.remove('hidden');
-
+      document.getElementById('scannerTitle').textContent = mode === 'add' ? 'Scan to Add / Restock' : 'Scan to Check Price';
+      document.getElementById('manualCodeInput').value = '';
+      document.getElementById('scannerModal').classList.remove('hidden');
       startCamera();
     }
-
+    async function closeScanner() {
+      await stopCamera();
+      document.getElementById('scannerModal').classList.add('hidden');
+    }
+    function setScanMode(fmt) {
+      scanFormatMode = fmt;
+      const qrBtn = document.getElementById('modeQrBtn');
+      const bcBtn = document.getElementById('modeBarcodeBtn');
+      if (fmt === 'qr') {
+        qrBtn.className = 'py-2 rounded-xl text-xs font-extrabold transition bg-amber-500 text-slate-950';
+        bcBtn.className = 'py-2 rounded-xl text-xs font-extrabold transition text-slate-300 hover:text-white';
+      } else {
+        bcBtn.className = 'py-2 rounded-xl text-xs font-extrabold transition bg-amber-500 text-slate-950';
+        qrBtn.className = 'py-2 rounded-xl text-xs font-extrabold transition text-slate-300 hover:text-white';
+      }
+      startCamera();
+    }
+    async function stopCamera() {
+      isTorchOn = false;
+      updateTorchUI();
+      if (html5QrCode) {
+        try {
+          if (html5QrCode.isScanning) await html5QrCode.stop();
+          await html5QrCode.clear();
+        } catch (e) {}
+        html5QrCode = null;
+      }
+    }
     async function startCamera() {
-      const errBox = document.getElementById('cameraErrorBox');
+      await stopCamera();
+      const statusEl = document.getElementById('scannerStatus');
+      statusEl.textContent = 'Starting camera...';
       try {
-        if (!window.Html5Qrcode) {
-          throw new Error('Scanner library not loaded');
-        }
-        if (!html5QrCode) {
-          html5QrCode = new Html5Qrcode('qr-reader');
-        }
-        if (isScannerRunning) {
-          await html5QrCode.stop().catch(() => {});
-        }
+        html5QrCode = new Html5Qrcode('qr-reader', { verbose: false });
+        const formats = scanFormatMode === 'qr'
+          ? [Html5QrcodeSupportedFormats.QR_CODE]
+          : [
+              Html5QrcodeSupportedFormats.EAN_13, Html5QrcodeSupportedFormats.EAN_8,
+              Html5QrcodeSupportedFormats.UPC_A, Html5QrcodeSupportedFormats.UPC_E,
+              Html5QrcodeSupportedFormats.CODE_128, Html5QrcodeSupportedFormats.CODE_39,
+              Html5QrcodeSupportedFormats.ITF, Html5QrcodeSupportedFormats.CODABAR
+            ];
         await html5QrCode.start(
           { facingMode: 'environment' },
-          { fps: 10, qrbox: { width: 230, height: 150 } },
-          (decodedText) => {
-            if (navigator.vibrate) navigator.vibrate(60);
-            closeScanner();
-            handleScannedCode(decodedText.trim(), scannerMode);
+          {
+            fps: 18,
+            formatsToSupport: formats,
+            experimentalFeatures: { useBarCodeDetectorIfSupported: false },
+            qrbox: (w, h) => scanFormatMode === 'qr'
+              ? { width: Math.floor(Math.min(w, h) * 0.65), height: Math.floor(Math.min(w, h) * 0.65) }
+              : { width: Math.floor(w * 0.85), height: Math.floor(Math.max(100, h * 0.36)) }
           },
+          (decodedText) => { closeScanner(); handleScannedCode(decodedText, scannerMode); },
           () => {}
         );
-        isScannerRunning = true;
-      } catch (err) {
-        isScannerRunning = false;
-        errBox.classList.remove('hidden');
+        statusEl.textContent = scanFormatMode === 'qr' ? 'Point camera at QR code' : 'Hold barcode horizontally inside box';
+      } catch (e) {
+        statusEl.textContent = 'Camera unavailable. Use manual code below.';
       }
     }
-
-    async function closeScanner() {
-      document.getElementById('scannerModal').classList.add('hidden');
-      if (html5QrCode && isScannerRunning) {
-        try {
-          await html5QrCode.stop();
-        } catch (e) {}
-        isScannerRunning = false;
+    async function toggleTorch() {
+      if (!html5QrCode || !html5QrCode.isScanning) return showToast('Open camera first');
+      try {
+        isTorchOn = !isTorchOn;
+        await html5QrCode.applyVideoConstraints({ advanced: [{ torch: isTorchOn }] });
+        updateTorchUI();
+      } catch (e) {
+        isTorchOn = false;
+        updateTorchUI();
+        showToast('Flash not supported on this device/browser');
       }
     }
-
-    function submitManualBarcode() {
-      const code = document.getElementById('manualBarcodeInput').value.trim();
-      if (!code) return;
-      closeScanner();
-      handleScannedCode(code, scannerMode);
+    function updateTorchUI() {
+      const btn = document.getElementById('torchBtn');
+      btn.className = isTorchOn
+        ? 'w-9 h-9 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center border border-amber-300 shadow-lg transition'
+        : 'w-9 h-9 rounded-xl bg-slate-700 hover:bg-slate-600 text-amber-300 flex items-center justify-center border border-slate-600 transition';
     }
-
     function handleScannedCode(code, mode) {
-      if (mode === 'fill') {
-        document.getElementById('pm-barcode').value = code;
-        showToast(`Barcode filled: ${code}`);
-        return;
-      }
-
-      const found = inventory.find(p => String(p.barcode) === String(code));
-
-      if (mode === 'check') {
-        if (found) {
-          recentChecks = recentChecks.filter(r => r.barcode !== found.barcode);
-          recentChecks.unshift({
-            barcode: found.barcode,
-            name: found.name,
-            fitment: found.fitment || '',
-            selling_price: found.selling_price,
-            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-          });
-          saveRecent();
-          renderRecentChecks();
-          openPriceResult(found.barcode);
-        } else {
-          showToast(`Part "${code}" not found — add it to catalog now!`);
-          openProductModal(null, code);
-        }
-      } else if (mode === 'add') {
-        if (found) {
-          currentProductBarcode = found.barcode;
-          document.getElementById('ex-name').textContent = found.name;
-          document.getElementById('ex-qty').textContent = found.quantity;
-          document.getElementById('ex-price').textContent = formatPHP(found.selling_price);
-          document.getElementById('existingModal').classList.remove('hidden');
-        } else {
-          openProductModal(null, code);
-        }
+      const existing = findPart(code);
+      if (existing && mode === 'check') {
+        recentChecks = [existing, ...recentChecks.filter(r => normalizeBarcode(r.barcode) !== normalizeBarcode(existing.barcode))].slice(0, 8);
+        saveRecent();
+        renderAll();
+        openPriceModal(existing.barcode);
+      } else {
+        openProductModal(existing ? existing.barcode : code);
       }
     }
 
-    // ==================== MOTORCYCLE PART PRICE & FITMENT CARD ====================
-    function openPriceResult(barcode) {
-      const p = inventory.find(item => String(item.barcode) === String(barcode));
-      if (!p) return;
-      currentProductBarcode = p.barcode;
-
-      document.getElementById('pr-brand').textContent = p.brand || p.category || 'MOTORCYCLE PART';
-      document.getElementById('pr-name').textContent = p.name;
-      document.getElementById('pr-price').textContent = formatPHP(p.selling_price);
-      document.getElementById('pr-barcode').textContent = p.barcode;
-      document.getElementById('pr-fitment').textContent = p.fitment || 'Universal / Ask Mechanic';
-
-      // Install fee pill
-      const installPill = document.getElementById('pr-install-pill');
-      const installFee = Number(p.install_fee) || 0;
-      if (installFee > 0) {
-        installPill.textContent = `Part Price: ${formatPHP(p.selling_price)} • Est. Install: ${formatPHP(installFee)}`;
-        installPill.classList.remove('hidden');
-      } else {
-        installPill.textContent = 'Over-the-Counter Part (No install fee set)';
-      }
-
-      // Stock Status
-      const qtyEl = document.getElementById('pr-qty');
-      const qty = Number(p.quantity) || 0;
-      if (qty <= 0) {
-        qtyEl.textContent = 'Out of Stock (0 pcs)';
-        qtyEl.className = 'text-base font-black text-rose-600 mt-0.5';
-      } else if (isLowStock(p)) {
-        qtyEl.textContent = `Low Stock: ${qty} pcs`;
-        qtyEl.className = 'text-base font-black text-amber-600 mt-0.5';
-      } else {
-        qtyEl.textContent = `In Stock: ${qty} pcs`;
-        qtyEl.className = 'text-base font-black text-emerald-700 mt-0.5';
-      }
-
-      // Badges
-      let badgesHtml = '';
-      if (p.category) {
-        badgesHtml += `<span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-800 text-[11px] font-extrabold">${escapeHtml(p.category)}</span>`;
-      }
-      if (qty <= 0) {
-        badgesHtml += `<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[11px] font-extrabold">Out of Stock</span>`;
-      } else if (isLowStock(p)) {
-        badgesHtml += `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold">Low Stock</span>`;
-      } else {
-        badgesHtml += `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">In Stock</span>`;
-      }
-      const exp = getExpiryStatus(p.expiration_date);
-      if (exp && (exp.type === 'soon' || exp.type === 'expired')) {
-        badgesHtml += `<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[11px] font-extrabold">${escapeHtml(exp.label)}</span>`;
-      }
-      document.getElementById('pr-badges').innerHTML = badgesHtml;
-
-      document.getElementById('pr-expiry').textContent = exp ? exp.label : 'No expiry';
-
-      const notesBox = document.getElementById('pr-notes-box');
-      if (p.notes) {
-        notesBox.textContent = 'Shop Note: ' + p.notes;
-        notesBox.classList.remove('hidden');
-      } else {
-        notesBox.classList.add('hidden');
-      }
-
-      // Staff / Mechanic Only Section
-      const staffSection = document.getElementById('pr-staff-section');
-      if (staffMode) {
-        const cost = Number(p.cost_price) || 0;
-        const sell = Number(p.selling_price) || 0;
-        const profit = sell - cost;
-        const pct = sell > 0 ? Math.round((profit / sell) * 100) : 0;
-        document.getElementById('pr-bin').textContent = `Bin: ${p.bin || 'Unassigned'}`;
-        document.getElementById('pr-cost').textContent = formatPHP(cost);
-        document.getElementById('pr-margin').textContent = `${formatPHP(profit)} (${pct}%)`;
-        staffSection.classList.remove('hidden');
-      } else {
-        staffSection.classList.add('hidden');
-      }
-
+    function openPriceModal(barcode) {
+      const p = findPart(barcode);
+      if (!p) return showToast('Part not found');
+      currentPartBarcode = p.barcode;
+      document.getElementById('resCategory').textContent = p.category || 'General';
+      document.getElementById('resName').textContent = p.name;
+      document.getElementById('resMeta').textContent = `${p.brand || 'Generic'} • Code: ${p.barcode}`;
+      document.getElementById('resPrice').textContent = '₱' + Number(p.price).toLocaleString();
+      document.getElementById('resInstall').textContent = '₱' + Number(p.install_fee || 0).toLocaleString();
+      document.getElementById('resFitment').textContent = p.fitment || 'Universal';
+      document.getElementById('resStockBin').textContent = `${p.qty} pcs • ${p.bin || 'No Bin'}`;
+      document.getElementById('resCost').textContent = '₱' + Number(p.cost || 0).toLocaleString();
+      document.getElementById('resBarcode').textContent = p.barcode;
+      document.getElementById('resStaffInfo').classList.toggle('hidden', !isStaffMode);
+      document.getElementById('resDeleteBtn').classList.toggle('hidden', !isStaffMode);
       document.getElementById('priceResultModal').classList.remove('hidden');
     }
 
-    function closePriceResult() {
-      document.getElementById('priceResultModal').classList.add('hidden');
-    }
-
-    function adjustStockCurrent(delta) {
-      const p = inventory.find(item => String(item.barcode) === String(currentProductBarcode));
-      if (!p) return;
-      const nextQty = Math.max(0, (Number(p.quantity) || 0) + delta);
-      if (delta < 0 && Number(p.quantity) <= 0) {
-        showToast('Stock is already 0 pcs');
-        return;
-      }
-      p.quantity = nextQty;
-      p.updated_at = new Date().toISOString();
-      saveInventory();
-      renderAll();
-      openPriceResult(p.barcode);
-      triggerAutoSyncItem(p);
-      showToast(delta < 0 ? `Deducted 1 for repair (${nextQty} pcs left)` : `Restocked +1 (${nextQty} pcs total)`);
-    }
-
-    function editFromPriceResult() {
-      const code = currentProductBarcode;
-      closePriceResult();
-      openProductModal(code);
-    }
-
-    // ==================== ADD / EDIT MOTORCYCLE PART MODAL ====================
-    function openAddChoiceModal() {
-      document.getElementById('addChoiceModal').classList.remove('hidden');
-    }
-    function closeAddChoiceModal() {
-      document.getElementById('addChoiceModal').classList.add('hidden');
-    }
-
-    function closeExistingModal() {
-      document.getElementById('existingModal').classList.add('hidden');
-    }
-
-    function incrementExistingProduct(amount) {
-      const p = inventory.find(item => String(item.barcode) === String(currentProductBarcode));
-      if (!p) return;
-      p.quantity = Number(p.quantity) + Math.max(1, amount);
-      p.updated_at = new Date().toISOString();
-      saveInventory();
-      renderAll();
-      closeExistingModal();
-      triggerAutoSyncItem(p);
-      showToast(`Added +${amount} to ${p.name} (Now ${p.quantity} pcs)`);
-    }
-
-    function openProductModal(editingBarcode = null, prefillBarcode = '') {
-      const form = document.getElementById('productForm');
-      form.reset();
-
-      const deleteBtn = document.getElementById('pm-delete-btn');
-      const title = document.getElementById('pm-title');
-
-      if (editingBarcode) {
-        const p = inventory.find(item => String(item.barcode) === String(editingBarcode));
-        if (!p) return;
-        title.textContent = 'Edit Motorcycle Part';
-        document.getElementById('pm-editing-barcode').value = p.barcode;
-        document.getElementById('pm-barcode').value = p.barcode;
-        document.getElementById('pm-name').value = p.name;
-        document.getElementById('pm-brand').value = p.brand || '';
-        document.getElementById('pm-category').value = p.category || '';
-        document.getElementById('pm-fitment').value = p.fitment || '';
-        document.getElementById('pm-bin').value = p.bin || '';
-        document.getElementById('pm-selling').value = p.selling_price;
-        document.getElementById('pm-install').value = p.install_fee || '';
-        document.getElementById('pm-cost').value = p.cost_price || '';
-        document.getElementById('pm-qty').value = p.quantity;
-        document.getElementById('pm-threshold').value = p.low_stock_threshold ?? 5;
-        document.getElementById('pm-expiry').value = p.expiration_date || '';
-        document.getElementById('pm-notes').value = p.notes || '';
-        deleteBtn.classList.remove('hidden');
-      } else {
-        title.textContent = 'Add New Motorcycle Part';
-        document.getElementById('pm-editing-barcode').value = '';
-        document.getElementById('pm-barcode').value = prefillBarcode || '';
-        document.getElementById('pm-threshold').value = 5;
-        deleteBtn.classList.add('hidden');
-      }
-
+    function openProductModal(barcode) {
+      const existing = barcode ? findPart(barcode) : null;
+      document.getElementById('productModalTitle').textContent = existing ? 'Edit / Restock Part' : 'Add New Part';
+      document.getElementById('pBarcode').value = existing ? existing.barcode : (barcode || '');
+      document.getElementById('pName').value = existing ? existing.name : '';
+      document.getElementById('pBrand').value = existing ? (existing.brand || '') : '';
+      document.getElementById('pCategory').value = existing ? (existing.category || '') : '';
+      document.getElementById('pFitment').value = existing ? (existing.fitment || '') : '';
+      document.getElementById('pBin').value = existing ? (existing.bin || '') : '';
+      document.getElementById('pPrice').value = existing ? existing.price : '';
+      document.getElementById('pInstall').value = existing ? (existing.install_fee || 0) : 0;
+      document.getElementById('pCost').value = existing ? (existing.cost || 0) : 0;
+      document.getElementById('pQty').value = existing ? existing.qty : 1;
+      document.getElementById('pLow').value = existing ? (existing.low_stock || 5) : 5;
+      document.getElementById('pExpiry').value = existing ? (existing.expiry || '') : '';
       document.getElementById('productModal').classList.remove('hidden');
     }
 
-    function closeProductModal() {
-      document.getElementById('productModal').classList.add('hidden');
-    }
-
-    function saveProduct(e) {
-      e.preventDefault();
-      const editingBarcode = document.getElementById('pm-editing-barcode').value.trim();
-      const product = {
-        barcode: document.getElementById('pm-barcode').value.trim(),
-        name: document.getElementById('pm-name').value.trim(),
-        brand: document.getElementById('pm-brand').value.trim(),
-        category: document.getElementById('pm-category').value.trim(),
-        fitment: document.getElementById('pm-fitment').value.trim(),
-        bin: document.getElementById('pm-bin').value.trim(),
-        selling_price: parseFloat(document.getElementById('pm-selling').value) || 0,
-        install_fee: parseFloat(document.getElementById('pm-install').value) || 0,
-        cost_price: parseFloat(document.getElementById('pm-cost').value) || 0,
-        quantity: parseInt(document.getElementById('pm-qty').value, 10) || 0,
-        low_stock_threshold: parseInt(document.getElementById('pm-threshold').value, 10) || 0,
-        expiration_date: document.getElementById('pm-expiry').value || '',
-        notes: document.getElementById('pm-notes').value.trim(),
-        updated_at: new Date().toISOString()
-      };
-
-      if (editingBarcode) {
-        const idx = inventory.findIndex(item => String(item.barcode) === editingBarcode);
-        if (idx !== -1) inventory[idx] = product;
-        showToast('Motorcycle part updated!');
-      } else {
-        const existingIdx = inventory.findIndex(item => String(item.barcode) === product.barcode);
-        if (existingIdx !== -1) {
-          inventory[existingIdx] = product;
-          showToast('Existing part updated!');
-        } else {
-          inventory.unshift(product);
-          showToast('Part added to shop inventory!');
-        }
-      }
-
-      saveInventory();
-      renderAll();
-      closeProductModal();
-      triggerAutoSyncItem(product);
-    }
-
-    function deleteCurrentProduct() {
-      const editingBarcode = document.getElementById('pm-editing-barcode').value.trim();
-      if (!editingBarcode) return;
-      inventory = inventory.filter(item => String(item.barcode) !== editingBarcode);
-      saveInventory();
-      renderAll();
-      closeProductModal();
-      showToast('Part deleted');
-    }
-
-    // ==================== QR CODE SHELF / BIN LABEL GENERATOR ====================
-    function openQrModal(barcode) {
-      const p = inventory.find(item => String(item.barcode) === String(barcode));
-      if (!p) return;
-
-      const canvasContainer = document.getElementById('qrCodeCanvas');
-      canvasContainer.innerHTML = '';
-
-      if (window.QRCode) {
-        new QRCode(canvasContainer, {
-          text: String(p.barcode),
-          width: 155,
-          height: 155,
-          colorDark: '#0f172a',
-          colorLight: '#ffffff',
-          correctLevel: QRCode.CorrectLevel.H
-        });
-      }
-
-      document.getElementById('qr-label-name').textContent = p.name;
-      document.getElementById('qr-label-fitment').textContent = p.fitment ? `Fits: ${p.fitment}` : '';
-      document.getElementById('qr-label-price').textContent = formatPHP(p.selling_price);
-      document.getElementById('qr-label-code').textContent = `${p.barcode}${p.bin ? ' • ' + p.bin : ''}`;
-      document.getElementById('qrModal').classList.remove('hidden');
-    }
-
-    function closeQrModal() {
-      document.getElementById('qrModal').classList.add('hidden');
-    }
-
-    // ==================== TWO-WAY GOOGLE APPS SCRIPT SYNC ====================
-    function mapProductToSheetRow(p) {
-      return {
-        barcode: p.barcode,
-        name: p.name,
-        brand: p.brand || '',
-        category: p.category || '',
-        fitment: p.fitment || '',
-        bin: p.bin || '',
-        price: Number(p.selling_price) || 0,
-        install_fee: Number(p.install_fee) || 0,
-        cost: Number(p.cost_price) || 0,
-        qty: Number(p.quantity) || 0,
-        low_stock: Number(p.low_stock_threshold) || 5,
-        expiry: p.expiration_date || '',
-        updated_at: p.updated_at || new Date().toISOString()
-      };
-    }
-
-    function mapSheetRowToProduct(r) {
-      return {
-        barcode: String(r.barcode || '').trim(),
-        name: String(r.name || '').trim(),
-        brand: String(r.brand || '').trim(),
-        category: String(r.category || '').trim(),
-        fitment: String(r.fitment || '').trim(),
-        bin: String(r.bin || '').trim(),
-        selling_price: parseFloat(r.price ?? r.selling_price) || 0,
-        install_fee: parseFloat(r.install_fee) || 0,
-        cost_price: parseFloat(r.cost ?? r.cost_price) || 0,
-        quantity: parseInt(r.qty ?? r.quantity, 10) || 0,
-        low_stock_threshold: parseInt(r.low_stock ?? r.low_stock_threshold, 10) || 5,
-        expiration_date: String(r.expiry ?? r.expiration_date ?? '').slice(0, 10),
-        notes: String(r.notes || '').trim(),
-        updated_at: r.updated_at || ''
-      };
-    }
-
-    async function triggerAutoSyncItem(product) {
-      const scriptUrl = (document.getElementById('appsScriptUrlInput').value || '').trim();
-      const autoEnabled = document.getElementById('autoSyncToggle').checked;
-      if (!scriptUrl || !autoEnabled) return;
-
-      try {
-        await fetch(scriptUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ item: mapProductToSheetRow(product) })
-        });
-        const nowStr = new Date().toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' (Auto)';
-        localStorage.setItem(STORAGE_LAST_SYNC, nowStr);
-        document.getElementById('lastSyncedLabel').textContent = nowStr;
-      } catch (e) {
-        // Silent background fail; local state is already saved
-      }
-    }
-
-    async function pushAllToAppsScript() {
-      const scriptUrl = (document.getElementById('appsScriptUrlInput').value || '').trim();
-      if (!scriptUrl) {
-        showToast('Paste your Google Apps Script Web App URL first');
-        return;
-      }
-      const btn = document.getElementById('pushWebhookBtn');
-      btn.disabled = true;
-      btn.querySelector('span').textContent = 'Pushing...';
-
-      try {
-        const items = inventory.map(mapProductToSheetRow);
-        await fetch(scriptUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ items })
-        });
-        const nowStr = new Date().toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' (Pushed)';
-        localStorage.setItem(STORAGE_LAST_SYNC, nowStr);
-        document.getElementById('lastSyncedLabel').textContent = nowStr;
-        showToast(`Pushed ${items.length} parts to Google Sheet!`);
-      } catch (e) {
-        showToast('Failed to push to Apps Script URL');
-      } finally {
-        btn.disabled = false;
-        btn.querySelector('span').textContent = 'Push All to Sheet';
-      }
-    }
-
-    async function pullFromAppsScript() {
-      const scriptUrl = (document.getElementById('appsScriptUrlInput').value || '').trim();
-      if (!scriptUrl) {
-        showToast('Paste your Google Apps Script Web App URL first');
-        return;
-      }
-      const btn = document.getElementById('pullWebhookBtn');
-      btn.disabled = true;
-      btn.querySelector('span').textContent = 'Pulling...';
-
-      try {
-        const res = await fetch(scriptUrl);
-        if (!res.ok) throw new Error('Network error');
-        const json = await res.json();
-        const rows = Array.isArray(json.items) ? json.items : [];
-        let count = 0;
-
-        rows.forEach(raw => {
-          const item = mapSheetRowToProduct(raw);
-          if (!item.barcode || !item.name) return;
-          const idx = inventory.findIndex(p => String(p.barcode) === String(item.barcode));
-          if (idx !== -1) inventory[idx] = { ...inventory[idx], ...item };
-          else inventory.push(item);
-          count++;
-        });
-
-        saveInventory();
-        renderAll();
-        const nowStr = new Date().toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' (Pulled)';
-        localStorage.setItem(STORAGE_LAST_SYNC, nowStr);
-        document.getElementById('lastSyncedLabel').textContent = nowStr;
-        showToast(`Pulled & merged ${count} parts from Google Sheet!`);
-      } catch (e) {
-        showToast('Could not pull from Sheet. Verify deployment is set to "Anyone".', 3800);
-      } finally {
-        btn.disabled = false;
-        btn.querySelector('span').textContent = 'Pull from Sheet';
-      }
-    }
-
-    function copyAppsScriptCode() {
-      const code = document.getElementById('appsScriptCodeBlock').textContent;
-      const ta = document.createElement('textarea');
-      ta.value = code;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      showToast('Apps Script code copied to clipboard!');
-    }
-
-    // ==================== GOOGLE SHEETS CSV IMPORT / EXPORT ====================
-    function normalizeGoogleSheetUrl(url) {
-      url = url.trim();
-      if (url.includes('output=csv') || url.includes('/export?format=csv')) {
-        return url;
-      }
-      const match = url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
-      if (match && match[1]) {
-        return `https://docs.google.com/spreadsheets/d/${match[1]}/export?format=csv`;
+    function getValidatedScriptUrl() {
+      saveSyncConfig();
+      const url = (syncConfig.scriptUrl || '').trim();
+      if (!url) return showToast('Paste your Apps Script /exec URL first'), null;
+      if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec(\?.*)?$/i.test(url)) {
+        return showToast('URL must be a deployed Google Apps Script /exec link'), null;
       }
       return url;
     }
 
-    async function syncFromGoogleSheet() {
-      const rawUrl = document.getElementById('sheetUrlInput').value.trim();
-      if (!rawUrl) {
-        showToast('Please paste a Google Sheet CSV URL first');
-        return;
-      }
+    function fetchJsonp(url, timeoutMs = 12000) {
+      return new Promise((resolve, reject) => {
+        const cbName = '__motoscan_cb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+        const sep = url.includes('?') ? '&' : '?';
+        const script = document.createElement('script');
+        let done = false;
+        const cleanup = () => {
+          if (script.parentNode) script.parentNode.removeChild(script);
+          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+        };
+        const timer = setTimeout(() => { if (!done) { done = true; cleanup(); reject(new Error('JSONP timeout')); } }, timeoutMs);
+        window[cbName] = (data) => { if (!done) { done = true; clearTimeout(timer); cleanup(); resolve(data); } };
+        script.onerror = () => { if (!done) { done = true; clearTimeout(timer); cleanup(); reject(new Error('JSONP error')); } };
+        script.src = `${url}${sep}callback=${encodeURIComponent(cbName)}&t=${Date.now()}`;
+        document.body.appendChild(script);
+      });
+    }
 
-      const csvUrl = normalizeGoogleSheetUrl(rawUrl);
-      const btn = document.getElementById('syncNowBtn');
-      btn.disabled = true;
-      btn.querySelector('span').textContent = 'Importing...';
+    function applyPulledParts(rawParts) {
+      parts = rawParts.map(p => ({
+        barcode: String(p.barcode || '').replace(/^'+/, '').trim(),
+        name: String(p.name || '').trim(),
+        brand: String(p.brand || '').trim(),
+        category: String(p.category || 'General').trim(),
+        fitment: String(p.fitment || '').trim(),
+        bin: String(p.bin || '').trim(),
+        price: Number(p.price) || 0,
+        install_fee: Number(p.install_fee) || 0,
+        cost: Number(p.cost) || 0,
+        qty: Number(p.qty) || 0,
+        low_stock: Number(p.low_stock ?? 5),
+        expiry: p.expiry ? String(p.expiry).slice(0, 10) : '',
+        updated_at: p.updated_at || new Date().toISOString()
+      })).filter(p => p.barcode);
+      syncConfig.lastSync = new Date().toISOString();
+      localStorage.setItem(SYNC_KEY, JSON.stringify(syncConfig));
+      saveParts();
+      showToast(`Pulled ${parts.length} parts from Sheet!`);
+    }
+
+    async function sendToAppsScript(payload) {
+      const url = getValidatedScriptUrl();
+      if (!url) return false;
+      const setDiag = (msg) => { const el = document.getElementById('syncDiagText'); if (el) el.textContent = msg; };
 
       try {
-        const res = await fetch(csvUrl);
-        if (!res.ok) throw new Error('Network error');
+        setDiag('Sending via POST...');
+        const res = await fetch(url, {
+          method: 'POST', redirect: 'follow', cache: 'no-store',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
         const text = await res.text();
-        const importedCount = importCsvText(text, document.getElementById('mergeToggle').checked);
-
-        localStorage.setItem(STORAGE_SHEET_URL, rawUrl);
-        const nowStr = new Date().toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-        localStorage.setItem(STORAGE_LAST_SYNC, nowStr);
-        document.getElementById('lastSyncedLabel').textContent = nowStr;
-
-        showToast(`Imported ${importedCount} parts from Google Sheets!`);
-      } catch (err) {
-        showToast('Could not fetch sheet. Make sure it is published as CSV & public.', 4000);
-      } finally {
-        btn.disabled = false;
-        btn.querySelector('span').textContent = 'Import from CSV Link';
-      }
-    }
-
-    function handleCsvFileUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
         try {
-          const count = importCsvText(e.target.result, document.getElementById('mergeToggle').checked);
-          const nowStr = new Date().toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-          localStorage.setItem(STORAGE_LAST_SYNC, nowStr + ' (CSV File)');
-          document.getElementById('lastSyncedLabel').textContent = nowStr + ' (CSV File)';
-          showToast(`Imported ${count} parts from CSV file!`);
-        } catch (err) {
-          showToast('Error parsing CSV file');
-        }
-      };
-      reader.readAsText(file);
-      event.target.value = '';
-    }
-
-    function parseCsvRows(text) {
-      const rows = [];
-      let row = [];
-      let val = '';
-      let inQuotes = false;
-
-      for (let i = 0; i < text.length; i++) {
-        const ch = text[i];
-        const next = text[i + 1];
-
-        if (ch === '"' && inQuotes && next === '"') {
-          val += '"';
-          i++;
-        } else if (ch === '"') {
-          inQuotes = !inQuotes;
-        } else if (ch === ',' && !inQuotes) {
-          row.push(val.trim());
-          val = '';
-        } else if ((ch === '\n' || ch === '\r') && !inQuotes) {
-          if (ch === '\r' && next === '\n') i++;
-          row.push(val.trim());
-          if (row.some(cell => cell !== '')) rows.push(row);
-          row = [];
-          val = '';
-        } else {
-          val += ch;
-        }
-      }
-      if (val !== '' || row.length > 0) {
-        row.push(val.trim());
-        if (row.some(cell => cell !== '')) rows.push(row);
-      }
-      return rows;
-    }
-
-    function importCsvText(csvText, merge = true) {
-      const rows = parseCsvRows(csvText);
-      if (rows.length < 2) throw new Error('Empty CSV');
-
-      const headers = rows[0].map(h => h.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''));
-      const imported = [];
-
-      for (let i = 1; i < rows.length; i++) {
-        const r = rows[i];
-        const get = (...keys) => {
-          for (const k of keys) {
-            const idx = headers.indexOf(k);
-            if (idx !== -1 && r[idx] !== undefined) return r[idx];
+          const data = JSON.parse(text);
+          if (data && data.ok === false) {
+            setDiag('POST error: ' + (data.error || 'rejected'));
+            showToast(`Push error: ${data.error || 'Apps Script rejected request'}`, 4200);
+            return false;
           }
-          return '';
-        };
+          syncConfig.lastSync = new Date().toISOString();
+          localStorage.setItem(SYNC_KEY, JSON.stringify(syncConfig));
+          updateSyncStatusUI();
+          setDiag('Synced via POST (' + (data.count ?? payload.parts?.length ?? 'ok') + ')');
+          return true;
+        } catch (parseErr) {
+          if (/<html|accounts\.google\.com/i.test(text)) {
+            setDiag('Blocked: Google login wall');
+            showToast('Push blocked: set Apps Script Access to Anyone', 4200);
+            return false;
+          }
+        }
+      } catch (e) { setDiag('POST blocked, trying chunks...'); }
 
-        const barcode = get('barcode', 'code', 'qr', 'sku');
-        const name = get('name', 'part_name', 'product_name', 'item');
-        if (!barcode || !name) continue;
-
-        imported.push({
-          barcode: String(barcode),
-          name: String(name),
-          brand: get('brand', 'make') || '',
-          category: get('category', 'group') || '',
-          fitment: get('fitment', 'compatible_models', 'models', 'bike') || '',
-          bin: get('bin', 'rack', 'location') || '',
-          selling_price: parseFloat(get('price', 'selling_price', 'srp')) || 0,
-          install_fee: parseFloat(get('install_fee', 'labor', 'labor_fee')) || 0,
-          cost_price: parseFloat(get('cost', 'cost_price', 'unit_cost')) || 0,
-          quantity: parseInt(get('qty', 'quantity', 'stock'), 10) || 0,
-          low_stock_threshold: parseInt(get('low_stock', 'low_stock_threshold', 'min_stock'), 10) || 5,
-          expiration_date: get('expiry', 'expiration_date', 'exp_date') || '',
-          notes: get('notes', 'note', 'remarks') || ''
-        });
-      }
-
-      if (merge) {
-        imported.forEach(item => {
-          const idx = inventory.findIndex(p => String(p.barcode) === String(item.barcode));
-          if (idx !== -1) inventory[idx] = item;
-          else inventory.push(item);
-        });
-      } else {
-        inventory = imported;
-      }
-
-      saveInventory();
-      renderAll();
-      return imported.length;
-    }
-
-    function exportInventoryCsv() {
-      const headers = ['barcode', 'name', 'brand', 'category', 'fitment', 'bin', 'price', 'install_fee', 'cost', 'qty', 'low_stock', 'expiry', 'notes'];
-      const csvEscape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const lines = [
-        headers.join(','),
-        ...inventory.map(p => {
-          const rowObj = {
-            barcode: p.barcode,
-            name: p.name,
-            brand: p.brand || '',
-            category: p.category || '',
-            fitment: p.fitment || '',
-            bin: p.bin || '',
-            price: p.selling_price,
-            install_fee: p.install_fee || 0,
-            cost: p.cost_price || 0,
-            qty: p.quantity,
-            low_stock: p.low_stock_threshold ?? 5,
-            expiry: p.expiration_date || '',
-            notes: p.notes || ''
+      if (payload.action === 'push_all' && Array.isArray(payload.parts) && payload.parts.length > 0) {
+        try {
+          const chunkSize = 15;
+          const chunks = [];
+          for (let i = 0; i < payload.parts.length; i += chunkSize) chunks.push(payload.parts.slice(i, i + chunkSize));
+          const sessionId = 's_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+          const postChunk = async (bodyObj) => {
+            const r = await fetch(url, { method: 'POST', redirect: 'follow', cache: 'no-store', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(bodyObj) });
+            return JSON.parse(await r.text());
           };
-          return headers.map(h => csvEscape(rowObj[h])).join(',');
-        })
-      ];
-      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `motoscan_parts_${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('Motorcycle parts CSV downloaded!');
+          const startRes = await postChunk({ action: 'push_start', sessionId, totalChunks: chunks.length });
+          if (!startRes || !startRes.ok) throw new Error(startRes?.error || 'push_start failed');
+          for (let i = 0; i < chunks.length; i++) {
+            const cRes = await postChunk({ action: 'push_chunk', sessionId, index: i, chunk: chunks[i] });
+            if (!cRes || !cRes.ok) throw new Error(cRes?.error || 'push_chunk failed');
+          }
+          const commitRes = await postChunk({ action: 'push_commit', sessionId, totalChunks: chunks.length });
+          if (!commitRes || !commitRes.ok) throw new Error(commitRes?.error || 'push_commit failed');
+          syncConfig.lastSync = new Date().toISOString();
+          localStorage.setItem(SYNC_KEY, JSON.stringify(syncConfig));
+          updateSyncStatusUI();
+          setDiag('Synced via chunks (' + commitRes.count + ')');
+          return true;
+        } catch (e) { setDiag('Chunk POST failed, trying JSONP...'); }
+      }
+
+      try {
+        const rawData = payload.action === 'push_all' ? (payload.parts || []) : (payload.part || '');
+        const encoded = encodeURIComponent(JSON.stringify(rawData));
+        if (encoded.length > 6500) {
+          setDiag('Payload too large for JSONP');
+          showToast('Push failed: too many parts for fallback. Check Apps Script deployment.', 4200);
+          return false;
+        }
+        const extra = payload.action === 'delete' ? `&barcode=${encodeURIComponent(payload.barcode || '')}` : `&data=${encoded}`;
+        const sep = url.includes('?') ? '&' : '?';
+        const data = await fetchJsonp(`${url}${sep}op=${encodeURIComponent(payload.action)}${extra}`);
+        if (data && data.ok === false) {
+          setDiag('JSONP error: ' + (data.error || 'rejected'));
+          showToast(`Push error: ${data.error || 'Sheet rejected update'}`, 4200);
+          return false;
+        }
+        syncConfig.lastSync = new Date().toISOString();
+        localStorage.setItem(SYNC_KEY, JSON.stringify(syncConfig));
+        updateSyncStatusUI();
+        setDiag('Synced via JSONP');
+        return true;
+      } catch (e) {
+        setDiag('All sync methods failed');
+        showToast('Push failed — redeploy Apps Script as New Version (Access: Anyone)', 4200);
+        return false;
+      }
     }
 
-    function resetSampleData() {
-      inventory = [...SAMPLE_PRODUCTS];
-      saveInventory();
-      renderAll();
-      showToast('Reset to 6 sample motorcycle shop parts');
+    async function testAppsScriptConnection() {
+      const url = getValidatedScriptUrl();
+      if (!url) return;
+      const el = document.getElementById('syncDiagText');
+      if (el) el.textContent = 'Testing connection...';
+      try {
+        const data = await fetchJsonp(url);
+        if (data && data.ok) {
+          const count = Array.isArray(data.parts) ? data.parts.length : 0;
+          if (el) el.textContent = `Connected! Sheet has ${count} parts.`;
+          showToast(`Connected to Sheet (${count} parts)`);
+        } else {
+          if (el) el.textContent = 'Connected, but unexpected response';
+          showToast('Unexpected response from Apps Script');
+        }
+      } catch (e) {
+        if (el) el.textContent = 'Connection failed (check deployment/access)';
+        showToast('Cannot reach Apps Script — check Access: Anyone', 4200);
+      }
     }
 
-    // XSS Escaping helpers
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+    async function pushAllToAppsScript() {
+      const url = getValidatedScriptUrl();
+      if (!url) return;
+      const btn = document.getElementById('pushAllBtn');
+      if (btn) btn.disabled = true;
+      showToast('Pushing all parts to Sheet...');
+      const ok = await sendToAppsScript({ action: 'push_all', parts });
+      if (btn) btn.disabled = false;
+      if (ok) showToast(`Pushed ${parts.length} parts to Google Sheet!`);
     }
-    function escapeAttr(str) {
-      return String(str ?? '').replace(/'/g, "\\'");
+
+    async function pullFromAppsScript() {
+      const url = getValidatedScriptUrl();
+      if (!url) return;
+      const btn = document.getElementById('pullBtn');
+      if (btn) btn.disabled = true;
+      showToast('Pulling latest parts...');
+      try {
+        let data = null;
+        try {
+          data = await fetchJsonp(url);
+        } catch (e) {
+          const sep = url.includes('?') ? '&' : '?';
+          const res = await fetch(`${url}${sep}t=${Date.now()}`, { method: 'GET', redirect: 'follow', cache: 'no-store' });
+          data = JSON.parse(await res.text());
+        }
+        const rawParts = (data && data.ok && Array.isArray(data.parts)) ? data.parts : (Array.isArray(data) ? data : null);
+        if (rawParts) applyPulledParts(rawParts);
+        else showToast(`Pull error: ${(data && (data.error || data.message)) || 'Unexpected response'}`, 4200);
+      } catch (e) {
+        showToast('Pull failed — redeploy Apps Script as New Version (Access: Anyone)', 4200);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     }
+
+    function bindEvents() {
+      document.getElementById('staffModeBtn').addEventListener('click', handleStaffModeClick);
+      document.getElementById('scanCheckBtn').addEventListener('click', () => openScanner('check'));
+      document.getElementById('openAddChoiceBtn').addEventListener('click', () => document.getElementById('addChoiceModal').classList.remove('hidden'));
+      document.getElementById('invAddBtn').addEventListener('click', () => document.getElementById('addChoiceModal').classList.remove('hidden'));
+      document.getElementById('clearRecentBtn').addEventListener('click', () => { recentChecks = []; saveRecent(); renderAll(); });
+      document.getElementById('invSearch').addEventListener('input', renderInventory);
+
+      document.querySelectorAll('.stat-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => { setInventoryFilter(btn.dataset.filter); switchTab('inventory'); });
+      });
+      document.querySelectorAll('[data-inv-filter]').forEach(btn => {
+        btn.addEventListener('click', () => setInventoryFilter(btn.dataset.invFilter));
+      });
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('scriptUrlInput').addEventListener('input', saveSyncConfig);
+      document.getElementById('autoSyncToggle').addEventListener('change', saveSyncConfig);
+      document.getElementById('pullBtn').addEventListener('click', pullFromAppsScript);
+      document.getElementById('pushAllBtn').addEventListener('click', pushAllToAppsScript);
+      document.getElementById('testConnBtn').addEventListener('click', testAppsScriptConnection);
+      document.getElementById('savePinBtn').addEventListener('click', changeStaffPin);
+
+      document.getElementById('copyScriptBtn').addEventListener('click', () => {
+        const ta = document.createElement('textarea');
+        ta.value = APPS_SCRIPT_TEMPLATE;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Apps Script code copied!');
+      });
+
+      document.getElementById('torchBtn').addEventListener('click', toggleTorch);
+      document.getElementById('closeScannerBtn').addEventListener('click', closeScanner);
+      document.getElementById('modeQrBtn').addEventListener('click', () => setScanMode('qr'));
+      document.getElementById('modeBarcodeBtn').addEventListener('click', () => setScanMode('barcode'));
+      document.getElementById('manualGoBtn').addEventListener('click', () => {
+        const code = document.getElementById('manualCodeInput').value.trim();
+        if (!code) return;
+        closeScanner();
+        handleScannedCode(code, scannerMode);
+      });
+
+      document.getElementById('closePriceBtn').addEventListener('click', () => document.getElementById('priceResultModal').classList.add('hidden'));
+      document.getElementById('editPartBtn').addEventListener('click', () => {
+        document.getElementById('priceResultModal').classList.add('hidden');
+        openProductModal(currentPartBarcode);
+      });
+      document.getElementById('resDeleteBtn').addEventListener('click', async () => {
+        if (!isStaffMode) return showToast('Unlock Mechanic Mode first');
+        const target = normalizeBarcode(currentPartBarcode);
+        const removedCode = currentPartBarcode;
+        parts = parts.filter(p => normalizeBarcode(p.barcode) !== target);
+        recentChecks = recentChecks.filter(r => normalizeBarcode(r.barcode) !== target);
+        saveRecent();
+        saveParts();
+        document.getElementById('priceResultModal').classList.add('hidden');
+        showToast('Part removed');
+        if (syncConfig.autoSync && syncConfig.scriptUrl) await sendToAppsScript({ action: 'delete', barcode: removedCode });
+      });
+
+      document.getElementById('closeProductBtn').addEventListener('click', () => document.getElementById('productModal').classList.add('hidden'));
+      document.getElementById('cancelProductBtn').addEventListener('click', () => document.getElementById('productModal').classList.add('hidden'));
+      document.getElementById('productForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const part = {
+          barcode: document.getElementById('pBarcode').value.trim(),
+          name: document.getElementById('pName').value.trim(),
+          brand: document.getElementById('pBrand').value.trim(),
+          category: document.getElementById('pCategory').value.trim() || 'General',
+          fitment: document.getElementById('pFitment').value.trim(),
+          bin: document.getElementById('pBin').value.trim(),
+          price: Number(document.getElementById('pPrice').value) || 0,
+          install_fee: Number(document.getElementById('pInstall').value) || 0,
+          cost: Number(document.getElementById('pCost').value) || 0,
+          qty: Number(document.getElementById('pQty').value) || 0,
+          low_stock: Number(document.getElementById('pLow').value) || 5,
+          expiry: document.getElementById('pExpiry').value || '',
+          updated_at: new Date().toISOString()
+        };
+        const idx = parts.findIndex(p => normalizeBarcode(p.barcode) === normalizeBarcode(part.barcode));
+        if (idx >= 0) parts[idx] = part;
+        else parts.unshift(part);
+        saveParts();
+        document.getElementById('productModal').classList.add('hidden');
+        showToast(idx >= 0 ? 'Part updated!' : 'Part added!');
+        if (syncConfig.autoSync && syncConfig.scriptUrl) await sendToAppsScript({ action: 'upsert', part });
+      });
+
+      document.getElementById('closeAddChoiceBtn').addEventListener('click', () => document.getElementById('addChoiceModal').classList.add('hidden'));
+      document.getElementById('choiceScanBtn').addEventListener('click', () => { document.getElementById('addChoiceModal').classList.add('hidden'); openScanner('add'); });
+      document.getElementById('choiceManualBtn').addEventListener('click', () => { document.getElementById('addChoiceModal').classList.add('hidden'); openProductModal(''); });
+
+      document.getElementById('closePinBtn').addEventListener('click', () => document.getElementById('pinModal').classList.add('hidden'));
+      document.getElementById('verifyPinBtn').addEventListener('click', verifyStaffPin);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      bindEvents();
+      loadAllData();
+    });
   </script>
 </body>
 </html>
