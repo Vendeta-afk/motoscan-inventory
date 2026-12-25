@@ -1106,8 +1106,12 @@ function doPost(e) {
           showToast('Sheet returned HTML/login page — set Access to Anyone');
           return;
         }
-        if (data && data.ok && Array.isArray(data.parts)) {
-          parts = data.parts.map(p => ({
+        const rawParts = (data && data.ok && Array.isArray(data.parts))
+          ? data.parts
+          : (Array.isArray(data) ? data : null);
+
+        if (rawParts) {
+          parts = rawParts.map(p => ({
             barcode: String(p.barcode || '').replace(/^'+/, '').trim(),
             name: String(p.name || '').trim(),
             brand: String(p.brand || '').trim(),
@@ -1127,7 +1131,8 @@ function doPost(e) {
           saveParts();
           showToast(`Pulled ${parts.length} parts from Sheet!`);
         } else {
-          showToast('Sheet returned unexpected data');
+          const detail = (data && (data.error || data.message)) || text.slice(0, 90) || 'Empty response';
+          showToast(`Pull error: ${detail}`, 4200);
         }
       } catch (e) {
         showToast('Pull failed — verify /exec URL & Access: Anyone');
