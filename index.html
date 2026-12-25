@@ -376,6 +376,10 @@ function getSheet() {
   return sheet;
 }
 
+function normalizeCode(code) {
+  return String(code || '').trim().replace(/^'+/, '').replace(/^0+/, '');
+}
+
 function doGet(e) {
   const sheet = getSheet();
   const data = sheet.getDataRange().getValues();
@@ -396,27 +400,38 @@ function doPost(e) {
   const sheet = getSheet();
   const payload = JSON.parse(e.postData.contents);
   const data = sheet.getDataRange().getValues();
-  const rowMap = {};
-  for (let i = 1; i < data.length; i++) {
-    rowMap[String(data[i][0]).trim()] = i + 1;
-  }
+
   if (payload.action === 'delete' && payload.barcode) {
-    const delCode = String(payload.barcode).trim();
-    if (rowMap[delCode]) {
-      sheet.deleteRow(rowMap[delCode]);
+    const delKey = normalizeCode(payload.barcode);
+    // Loop bottom-to-top so deleting rows doesn't shift indices, removing any duplicates too
+    for (let i = data.length - 1; i >= 1; i--) {
+      if (normalizeCode(data[i][0]) === delKey) {
+        sheet.deleteRow(i + 1);
+      }
     }
-    return ContentService.createTextOutput(JSON.stringify({ status: 'ok', deleted: delCode }))
+    return ContentService.createTextOutput(JSON.stringify({ status: 'ok', deleted: payload.barcode }))
       .setMimeType(ContentService.MimeType.JSON);
   }
+
+  const rowMap = {};
+  for (let i = 1; i < data.length; i++) {
+    rowMap[normalizeCode(data[i][0])] = i + 1;
+  }
+
   const incoming = Array.isArray(payload.items) ? payload.items : [payload.item];
   incoming.forEach(item => {
     if (!item || !item.barcode) return;
-    const code = String(item.barcode).trim();
-    const rowValues = HEADERS.map(h => item[h] !== undefined ? item[h] : '');
-    if (rowMap[code]) {
-      sheet.getRange(rowMap[code], 1, 1, HEADERS.length).setValues([rowValues]);
+    const rawCode = String(item.barcode).trim();
+    const key = normalizeCode(rawCode);
+    const rowValues = HEADERS.map(h => {
+      if (h === 'barcode') return "'" + rawCode; // Keep leading zeros as text
+      return item[h] !== undefined ? item[h] : '';
+    });
+    if (rowMap[key]) {
+      sheet.getRange(rowMap[key], 1, 1, HEADERS.length).setValues([rowValues]);
     } else {
       sheet.appendRow(rowValues);
+      rowMap[key] = sheet.getLastRow();
     }
   });
   return ContentService.createTextOutput(JSON.stringify({ status: 'ok', count: incoming.length }))
@@ -1888,7 +1903,48 @@ function doPost(e) {
         localStorage.setItem(STORAGE_LAST_SYNC, nowStr);
         document.getElementById('lastSyncedLabel').textContent = nowStr;
       } catch (e) {
-        // Silent background fail; local state is already saved
+        showToast('Auto-sync failed — check your Apps Script URL');
+      }
+    }
+
+    async function pushAllToAppsScript() {
+      const scriptUrl = (document.getElementById('appsScriptUrlInput').value || '').trim();
+      if (!scriptUrl) {
+        showToast('Paste your Google Apps Script Web App URL first');
+        return;
+      }
+      if (!scriptUrl.endsWith('/exec')) {
+        showToast('Make sure your URL ends with /exec (Web App URL)', 3800);
+        return;
+      }
+      if (inventory.length === 0) {
+        showToast('No parts to push yet');
+        return;
+      }
+
+      const btn = document.getElementById('pushWebhookBtn');
+      const labelSpan = btn.querySelector('span');
+      btn.disabled = true;
+      labelSpan.textContent = 'Pushing...';
+
+      try {
+        const items = inventory.map(mapProductToSheetRow);
+        await fetch(scriptUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ items })
+        });
+
+        const nowStr = new Date().toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' (Pushed All)';
+        localStorage.setItem(STORAGE_LAST_SYNC, nowStr);
+        document.getElementById('lastSyncedLabel').textContent = nowStr;
+        showToast(`Sent ${items.length} parts to Google Sheet!`);
+      } catch (e) {
+        showToast('Push failed. Check URL & make sure deployment is set to "Anyone".', 4000);
+      } finally {
+        btn.disabled = false;
+        labelSpan.textContent = 'Push All to Sheet';
       }
     }
 
