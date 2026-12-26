@@ -284,26 +284,36 @@
     </main>
 
     <!-- Bottom Nav -->
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md md:max-w-3xl lg:max-w-5xl xl:max-w-6xl bg-slate-900/95 backdrop-blur-md border-t border-slate-800 px-2 md:px-6 py-2 flex items-center justify-around z-30">
-      <button type="button" data-tab="home" id="nav-home" class="flex-1 flex flex-col items-center gap-1 py-1.5 rounded-xl text-amber-400 font-extrabold text-[11px] md:text-xs transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2" />
-        </svg>
-        <span>Scanner</span>
-      </button>
-      <button type="button" data-tab="inventory" id="nav-inventory" class="flex-1 flex flex-col items-center gap-1 py-1.5 rounded-xl text-slate-400 font-bold text-[11px] md:text-xs transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-        </svg>
-        <span>Parts List</span>
-      </button>
-      <button type="button" data-tab="sync" id="nav-sync" class="flex-1 flex flex-col items-center gap-1 py-1.5 rounded-xl text-slate-400 font-bold text-[11px] md:text-xs transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-        </svg>
-        <span>Sheets Sync</span>
-      </button>
-    </nav>
+    <div class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-sm md:max-w-md z-30 pointer-events-none">
+      <nav class="pointer-events-auto bg-slate-900/75 backdrop-blur-2xl border border-white/20 rounded-full p-1.5 shadow-[0_12px_40px_rgba(0,0,0,0.4)] flex items-center justify-around gap-1">
+        <button type="button" data-tab="home" id="nav-home" class="flex-1 flex flex-col items-center justify-center gap-0.5 py-2 rounded-full bg-amber-400/15 text-amber-400 font-extrabold text-[10px] md:text-[11px] transition-all duration-200">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2" />
+          </svg>
+          <span>Scanner</span>
+        </button>
+        <button type="button" data-tab="inventory" id="nav-inventory" class="flex-1 flex flex-col items-center justify-center gap-0.5 py-2 rounded-full text-slate-400 hover:text-white font-bold text-[10px] md:text-[11px] transition-all duration-200">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+          </svg>
+          <span>Parts List</span>
+        </button>
+        <button type="button" data-tab="sync" id="nav-sync" class="flex-1 flex flex-col items-center justify-center gap-0.5 py-2 rounded-full text-slate-400 hover:text-white font-bold text-[10px] md:text-[11px] transition-all duration-200">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Sheets Sync</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Floating Multi-Item Cart Button -->
+    <button id="floatingCartBtn" type="button" class="hidden fixed bottom-24 right-4 z-40 px-4 py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 font-black text-xs shadow-2xl border border-emerald-200 flex items-center gap-2 active:scale-95 transition">
+      </svg>
+      <span id="floatingCartCount">0</span>
+      <span class="opacity-40">|</span>
+      <span id="floatingCartTotal">₱0</span>
+    </button>
   </div>
 
   <!-- MODAL 1: SCANNER -->
@@ -335,7 +345,24 @@
         </div>
 
         <div id="qr-reader" class="w-full"></div>
-        <p id="scannerStatus" class="text-center text-[11px] text-slate-400">Starting camera...</p>
+        <div class="flex items-center justify-between gap-2">
+          <p id="scannerStatus" class="text-[11px] text-slate-400 truncate">Starting camera...</p>
+          <div id="zoomControls" class="hidden flex items-center gap-1 shrink-0">
+            <button type="button" data-zoom="1" class="zoom-btn px-2 py-1 rounded-lg bg-amber-500 text-slate-950 font-black text-[10px]">1×</button>
+            <button type="button" data-zoom="2" class="zoom-btn px-2 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-600 font-bold text-[10px]">2×</button>
+            <button type="button" data-zoom="3" class="zoom-btn px-2 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-600 font-bold text-[10px]">3×</button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <input id="scanImageInput" type="file" accept="image/*" class="hidden" />
+          <button id="uploadScanBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-600 font-bold text-xs flex items-center justify-center gap-2 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span>Upload Picture to Scan</span>
+          </button>
+        </div>
 
         <div class="pt-1 space-y-1.5">
           <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Manual Part Code / Barcode</label>
@@ -384,6 +411,53 @@
 
       <div id="resStaffInfo" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
         <b>Mechanic Only:</b> Cost Price <span id="resCost"></span> • Barcode: <code id="resBarcode"></code>
+      </div>
+
+      <!-- Buy / Checkout Calculator -->
+      <div class="p-3.5 rounded-2xl bg-slate-900 text-white space-y-3 border border-slate-700">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-amber-400 uppercase tracking-wider">Buy / Checkout Calculator</span>
+          <span id="calcStockHint" class="text-[10px] font-bold text-slate-400">In stock: 0</span>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-slate-200">Quantity</span>
+          <div class="flex items-center gap-2">
+            <button id="calcMinusBtn" type="button" class="w-8 h-8 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-black text-base flex items-center justify-center">−</button>
+            <input id="calcQtyInput" type="number" min="1" value="1" class="w-16 text-center py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-white font-black text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
+            <button id="calcPlusBtn" type="button" class="w-8 h-8 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-black text-base flex items-center justify-center">+</button>
+          </div>
+        </div>
+
+        <label class="flex items-center justify-between gap-2 text-xs cursor-pointer">
+          <span class="font-bold text-slate-200">Include Install Fee (<span id="calcInstallUnit">₱0</span>/pc)</span>
+          <input id="calcIncludeInstall" type="checkbox" class="w-4 h-4 accent-amber-500 rounded" />
+        </label>
+
+        <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-700">
+          <div>
+            <div class="text-[10px] font-bold text-slate-400 uppercase">Total Due</div>
+            <div id="calcTotal" class="text-xl font-black text-amber-400">₱0</div>
+          </div>
+          <div>
+            <label for="calcCashInput" class="block text-[10px] font-bold text-slate-400 uppercase">Cash Received (₱)</label>
+            <input id="calcCashInput" type="number" min="0" step="any" placeholder="0" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-white font-bold text-xs focus:outline-none focus:ring-2 focus:ring-amber-400" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between text-xs bg-slate-800/80 px-3 py-2 rounded-xl">
+          <span class="font-bold text-slate-300">Change</span>
+          <span id="calcChange" class="font-black text-emerald-400">₱0</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button id="addToCartBtn" type="button" class="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shadow-md active:scale-[0.98] transition">
+            + Add to Cart
+          </button>
+          <button id="confirmBuyBtn" type="button" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 font-black text-xs shadow-md active:scale-[0.98] transition">
+            Confirm Buy &amp; Deduct Stock
+          </button>
+        </div>
       </div>
 
       <div class="flex gap-2">
@@ -497,6 +571,46 @@
       <div class="flex gap-2">
         <button id="closePinBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">Cancel</button>
         <button id="verifyPinBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 6: MULTI-ITEM CART CHECKOUT -->
+  <div id="cartModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-md md:max-w-lg bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-black text-slate-900">Multi-Item Cart</h3>
+          <p class="text-[11px] text-slate-500">Combine multiple parts in one sale &amp; deduct all stock</p>
+        </div>
+        <button id="closeCartBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+      </div>
+
+      <div id="cartItemsList" class="space-y-2 overflow-y-auto flex-1 min-h-[80px] pr-1"></div>
+
+      <div class="p-3.5 rounded-2xl bg-slate-900 text-white space-y-3 shrink-0">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <div class="text-[10px] font-bold text-slate-400 uppercase">Grand Total</div>
+            <div id="cartGrandTotal" class="text-2xl font-black text-amber-400">₱0</div>
+          </div>
+          <div>
+            <label for="cartCashInput" class="block text-[10px] font-bold text-slate-400 uppercase">Cash Received (₱)</label>
+            <input id="cartCashInput" type="number" min="0" step="any" placeholder="0" class="w-full mt-0.5 px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-white font-bold text-xs focus:outline-none focus:ring-2 focus:ring-amber-400" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between text-xs bg-slate-800/80 px-3 py-2 rounded-xl">
+          <span class="font-bold text-slate-300">Change</span>
+          <span id="cartChange" class="font-black text-emerald-400">₱0</span>
+        </div>
+
+        <div class="flex gap-2">
+          <button id="clearCartBtn" type="button" class="px-3.5 py-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold text-xs">Clear</button>
+          <button id="cartCheckoutBtn" type="button" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 font-black text-xs shadow-md active:scale-[0.98] transition">
+            Confirm Sale &amp; Deduct All Stock
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -656,7 +770,9 @@ function doPost(e) {
     let scanFormatMode = 'qr';
     let html5QrCode = null;
     let isTorchOn = false;
+    let currentZoom = 1;
     let toastTimer = null;
+    let cart = [];
 
     function normalizeBarcode(code) {
       return String(code || '').trim().replace(/^'+/, '').replace(/^0+/, '') || '0';
@@ -720,11 +836,11 @@ function doPost(e) {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
         const nav = document.getElementById('nav-' + t);
         if (t === tab) {
-          nav.classList.add('text-amber-400', 'font-extrabold');
-          nav.classList.remove('text-slate-400', 'font-bold');
+          nav.classList.add('bg-amber-400/15', 'text-amber-400', 'font-extrabold');
+          nav.classList.remove('text-slate-400', 'hover:text-white', 'font-bold');
         } else {
-          nav.classList.remove('text-amber-400', 'font-extrabold');
-          nav.classList.add('text-slate-400', 'font-bold');
+          nav.classList.remove('bg-amber-400/15', 'text-amber-400', 'font-extrabold');
+          nav.classList.add('text-slate-400', 'hover:text-white', 'font-bold');
         }
       });
       if (tab === 'inventory') renderInventory();
@@ -886,7 +1002,10 @@ function doPost(e) {
     }
     async function stopCamera() {
       isTorchOn = false;
+      currentZoom = 1;
       updateTorchUI();
+      const zoomControls = document.getElementById('zoomControls');
+      if (zoomControls) zoomControls.classList.add('hidden');
       if (html5QrCode) {
         try {
           if (html5QrCode.isScanning) await html5QrCode.stop();
@@ -895,34 +1014,70 @@ function doPost(e) {
         html5QrCode = null;
       }
     }
+    async function setCameraZoom(level) {
+      if (!html5QrCode || !html5QrCode.isScanning) return;
+      try {
+        currentZoom = level;
+        await html5QrCode.applyVideoConstraints({ advanced: [{ zoom: level }] });
+        document.querySelectorAll('.zoom-btn').forEach(btn => {
+          const active = Number(btn.dataset.zoom) === level;
+          btn.className = active
+            ? 'zoom-btn px-2 py-1 rounded-lg bg-amber-500 text-slate-950 font-black text-[10px]'
+            : 'zoom-btn px-2 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-600 font-bold text-[10px]';
+        });
+      } catch (e) {
+        showToast('Zoom not supported on this camera');
+      }
+    }
     async function startCamera() {
       await stopCamera();
       const statusEl = document.getElementById('scannerStatus');
       statusEl.textContent = 'Starting camera...';
       try {
-        html5QrCode = new Html5Qrcode('qr-reader', { verbose: false });
+        html5QrCode = new Html5Qrcode('qr-reader', {
+          verbose: false,
+          experimentalFeatures: { useBarCodeDetectorIfSupported: true }
+        });
         const formats = scanFormatMode === 'qr'
           ? [Html5QrcodeSupportedFormats.QR_CODE]
           : [
               Html5QrcodeSupportedFormats.EAN_13, Html5QrcodeSupportedFormats.EAN_8,
               Html5QrcodeSupportedFormats.UPC_A, Html5QrcodeSupportedFormats.UPC_E,
               Html5QrcodeSupportedFormats.CODE_128, Html5QrcodeSupportedFormats.CODE_39,
-              Html5QrcodeSupportedFormats.ITF, Html5QrcodeSupportedFormats.CODABAR
+              Html5QrcodeSupportedFormats.CODE_93, Html5QrcodeSupportedFormats.ITF,
+              Html5QrcodeSupportedFormats.CODABAR
             ];
         await html5QrCode.start(
-          { facingMode: 'environment' },
           {
-            fps: 18,
+            facingMode: 'environment',
+            width: { ideal: 1920 },
+            height: { ideal: 1080 }
+          },
+          {
+            fps: 20,
             formatsToSupport: formats,
-            experimentalFeatures: { useBarCodeDetectorIfSupported: false },
+            disableFlip: true,
+            videoConstraints: {
+              facingMode: 'environment',
+              width: { ideal: 1920 },
+              height: { ideal: 1080 },
+              focusMode: 'continuous'
+            },
             qrbox: (w, h) => scanFormatMode === 'qr'
-              ? { width: Math.floor(Math.min(w, h) * 0.65), height: Math.floor(Math.min(w, h) * 0.65) }
-              : { width: Math.floor(w * 0.85), height: Math.floor(Math.max(100, h * 0.36)) }
+              ? { width: Math.floor(Math.min(w, h) * 0.72), height: Math.floor(Math.min(w, h) * 0.72) }
+              : { width: Math.floor(w * 0.92), height: Math.floor(Math.max(120, h * 0.42)) }
           },
           (decodedText) => { closeScanner(); handleScannedCode(decodedText, scannerMode); },
           () => {}
         );
-        statusEl.textContent = scanFormatMode === 'qr' ? 'Point camera at QR code' : 'Hold barcode horizontally inside box';
+        try {
+          const caps = html5QrCode.getRunningTrackCameraCapabilities();
+          if (caps && caps.zoomFeature && caps.zoomFeature().isSupported()) {
+            document.getElementById('zoomControls')?.classList.remove('hidden');
+          }
+          await html5QrCode.applyVideoConstraints({ advanced: [{ focusMode: 'continuous' }] });
+        } catch (e) {}
+        statusEl.textContent = scanFormatMode === 'qr' ? 'Point camera at QR code' : 'Hold barcode horizontally inside box (try 2× for tiny codes)';
       } catch (e) {
         statusEl.textContent = 'Camera unavailable. Use manual code below.';
       }
@@ -957,6 +1112,221 @@ function doPost(e) {
       }
     }
 
+    async function handleImageFileScan(file) {
+      if (!file) return;
+      const statusEl = document.getElementById('scannerStatus');
+      statusEl.textContent = 'Scanning uploaded picture...';
+      try {
+        await stopCamera();
+        const fileScanner = new Html5Qrcode('qr-reader', { verbose: false });
+        const decodedText = await fileScanner.scanFile(file, true);
+        try { await fileScanner.clear(); } catch (e) {}
+        document.getElementById('scanImageInput').value = '';
+        await closeScanner();
+        handleScannedCode(decodedText, scannerMode);
+      } catch (e) {
+        document.getElementById('scanImageInput').value = '';
+        statusEl.textContent = 'Could not read a code from that image. Try a clearer photo or manual entry.';
+        showToast('No QR/barcode found in image');
+      }
+    }
+
+    function updateCheckoutCalc() {
+      const p = findPart(currentPartBarcode);
+      if (!p) return;
+      const qtyInput = document.getElementById('calcQtyInput');
+      const avail = Math.max(0, Number(p.qty) || 0);
+      let qty = parseInt(qtyInput.value, 10);
+      if (isNaN(qty) || qty < 1) qty = 1;
+      const includeInstall = document.getElementById('calcIncludeInstall').checked;
+      const unitPrice = Number(p.price) || 0;
+      const installUnit = Number(p.install_fee) || 0;
+      const total = qty * (unitPrice + (includeInstall ? installUnit : 0));
+      const cash = Number(document.getElementById('calcCashInput').value) || 0;
+      const change = cash > 0 ? cash - total : 0;
+
+      document.getElementById('calcStockHint').textContent = `In stock: ${avail}`;
+      document.getElementById('calcInstallUnit').textContent = '₱' + installUnit.toLocaleString();
+      document.getElementById('calcTotal').textContent = '₱' + total.toLocaleString();
+      const changeEl = document.getElementById('calcChange');
+      if (changeEl) {
+        if (cash > 0 && cash < total) {
+          changeEl.textContent = 'Short ₱' + Math.abs(change).toLocaleString();
+          changeEl.className = 'font-black text-rose-400';
+        } else {
+          changeEl.textContent = '₱' + Math.max(0, change).toLocaleString();
+          changeEl.className = 'font-black text-emerald-400';
+        }
+      }
+
+      const buyBtn = document.getElementById('confirmBuyBtn');
+      const addCartBtn = document.getElementById('addToCartBtn');
+      buyBtn.disabled = avail <= 0;
+      if (addCartBtn) addCartBtn.disabled = avail <= 0;
+      buyBtn.textContent = avail <= 0 ? 'Out of Stock' : `Buy Now (${qty})`;
+      buyBtn.className = avail <= 0
+        ? 'w-full py-3 rounded-xl bg-slate-700 text-slate-400 font-black text-xs cursor-not-allowed'
+        : 'w-full py-3 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 font-black text-xs shadow-md active:scale-[0.98] transition';
+    }
+
+    function updateCartUI() {
+      const btn = document.getElementById('floatingCartBtn');
+      const countEl = document.getElementById('floatingCartCount');
+      const totalEl = document.getElementById('floatingCartTotal');
+      const totalQty = cart.reduce((s, item) => s + item.qty, 0);
+      const grandTotal = cart.reduce((s, item) => s + item.qty * (item.price + (item.includeInstall ? item.install_fee : 0)), 0);
+
+      if (btn) btn.classList.toggle('hidden', totalQty === 0);
+      if (countEl) countEl.textContent = `${totalQty} item${totalQty === 1 ? '' : 's'}`;
+      if (totalEl) totalEl.textContent = '₱' + grandTotal.toLocaleString();
+
+      const listEl = document.getElementById('cartItemsList');
+      if (listEl) {
+        listEl.innerHTML = '';
+        if (!cart.length) {
+          listEl.innerHTML = '<div class="text-center text-xs text-slate-400 py-6">Your cart is empty. Scan or tap any part to add it.</div>';
+        } else {
+          cart.forEach((item, idx) => {
+            const unitTotal = item.price + (item.includeInstall ? item.install_fee : 0);
+            const row = document.createElement('div');
+            row.className = 'p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2';
+            row.innerHTML = `
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-extrabold text-slate-900 truncate">${item.name}</div>
+                <div class="text-[10px] text-slate-500">₱${unitTotal.toLocaleString()} each ${item.includeInstall ? '(incl. install)' : ''}</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-cart-dec="${idx}" class="w-7 h-7 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-900 font-black text-xs">−</button>
+                <span class="w-6 text-center text-xs font-black text-slate-900">${item.qty}</span>
+                <button type="button" data-cart-inc="${idx}" class="w-7 h-7 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-900 font-black text-xs">+</button>
+                <button type="button" data-cart-rm="${idx}" class="ml-1 w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs">✕</button>
+              </div>`;
+            listEl.appendChild(row);
+          });
+          listEl.querySelectorAll('[data-cart-dec]').forEach(b => b.addEventListener('click', () => {
+            const i = Number(b.dataset.cartDec);
+            if (cart[i].qty > 1) cart[i].qty--;
+            else cart.splice(i, 1);
+            updateCartUI();
+          }));
+          listEl.querySelectorAll('[data-cart-inc]').forEach(b => b.addEventListener('click', () => {
+            const i = Number(b.dataset.cartInc);
+            const p = findPart(cart[i].barcode);
+            const maxQty = p ? Math.max(1, Number(p.qty) || 1) : cart[i].qty;
+            if (cart[i].qty < maxQty) cart[i].qty++;
+            else showToast(`Only ${maxQty} pc${maxQty > 1 ? 's' : ''} in stock`);
+            updateCartUI();
+          }));
+          listEl.querySelectorAll('[data-cart-rm]').forEach(b => b.addEventListener('click', () => {
+            cart.splice(Number(b.dataset.cartRm), 1);
+            updateCartUI();
+          }));
+        }
+      }
+
+      const grandEl = document.getElementById('cartGrandTotal');
+      if (grandEl) grandEl.textContent = '₱' + grandTotal.toLocaleString();
+      const cash = Number(document.getElementById('cartCashInput')?.value) || 0;
+      const changeEl = document.getElementById('cartChange');
+      if (changeEl) {
+        if (cash > 0 && cash < grandTotal) {
+          changeEl.textContent = 'Short ₱' + (grandTotal - cash).toLocaleString();
+          changeEl.className = 'font-black text-rose-400';
+        } else {
+          changeEl.textContent = '₱' + Math.max(0, cash - grandTotal).toLocaleString();
+          changeEl.className = 'font-black text-emerald-400';
+        }
+      }
+    }
+
+    function addCurrentPartToCart() {
+      const p = findPart(currentPartBarcode);
+      if (!p) return showToast('Part not found');
+      const avail = Math.max(0, Number(p.qty) || 0);
+      const qty = Math.max(1, parseInt(document.getElementById('calcQtyInput').value, 10) || 1);
+      const includeInstall = document.getElementById('calcIncludeInstall').checked;
+      if (avail <= 0) return showToast('Out of stock');
+
+      const existing = cart.find(c => normalizeBarcode(c.barcode) === normalizeBarcode(p.barcode) && c.includeInstall === includeInstall);
+      const alreadyInCart = cart.filter(c => normalizeBarcode(c.barcode) === normalizeBarcode(p.barcode)).reduce((s, c) => s + c.qty, 0);
+      if (alreadyInCart + qty > avail) {
+        return showToast(`Only ${avail - alreadyInCart} more left in stock`);
+      }
+
+      if (existing) existing.qty += qty;
+      else cart.push({
+        barcode: p.barcode,
+        name: p.name,
+        price: Number(p.price) || 0,
+        install_fee: Number(p.install_fee) || 0,
+        includeInstall,
+        qty
+      });
+
+      updateCartUI();
+      document.getElementById('priceResultModal').classList.add('hidden');
+      showToast(`Added ${qty}× ${p.name} to cart!`);
+    }
+
+    async function checkoutCart() {
+      if (!cart.length) return showToast('Cart is empty');
+      const grandTotal = cart.reduce((s, item) => s + item.qty * (item.price + (item.includeInstall ? item.install_fee : 0)), 0);
+      const totalItems = cart.reduce((s, item) => s + item.qty, 0);
+      const updatedParts = [];
+
+      for (const item of cart) {
+        const p = findPart(item.barcode);
+        if (!p) continue;
+        p.qty = Math.max(0, (Number(p.qty) || 0) - item.qty);
+        p.updated_at = new Date().toISOString();
+        recentChecks = recentChecks.map(r => normalizeBarcode(r.barcode) === normalizeBarcode(p.barcode) ? { ...p } : r);
+        updatedParts.push({ ...p });
+      }
+
+      cart = [];
+      saveRecent();
+      saveParts();
+      const cashEl = document.getElementById('cartCashInput');
+      if (cashEl) cashEl.value = '';
+      updateCartUI();
+      document.getElementById('cartModal').classList.add('hidden');
+      showToast(`Sold ${totalItems} item${totalItems > 1 ? 's' : ''} (₱${grandTotal.toLocaleString()})! Stock updated.`, 3600);
+
+      if (syncConfig.autoSync && syncConfig.scriptUrl) {
+        for (const p of updatedParts) {
+          await sendToAppsScript({ action: 'upsert', part: p });
+        }
+      }
+    }
+
+    async function confirmBuySelectedPart() {
+      const p = findPart(currentPartBarcode);
+      if (!p) return showToast('Part not found');
+      const avail = Math.max(0, Number(p.qty) || 0);
+      const qty = Math.max(1, parseInt(document.getElementById('calcQtyInput').value, 10) || 1);
+      if (avail <= 0) return showToast('Out of stock');
+      if (qty > avail) return showToast(`Only ${avail} pc${avail > 1 ? 's' : ''} left in stock`);
+
+      const includeInstall = document.getElementById('calcIncludeInstall').checked;
+      const total = qty * ((Number(p.price) || 0) + (includeInstall ? (Number(p.install_fee) || 0) : 0));
+
+      p.qty = avail - qty;
+      p.updated_at = new Date().toISOString();
+      recentChecks = recentChecks.map(r => normalizeBarcode(r.barcode) === normalizeBarcode(p.barcode) ? { ...p } : r);
+      saveRecent();
+      saveParts();
+
+      document.getElementById('resStockBin').textContent = `${p.qty} pcs • ${p.bin || 'No Bin'}`;
+      document.getElementById('calcQtyInput').value = 1;
+      document.getElementById('calcCashInput').value = '';
+      updateCheckoutCalc();
+      showToast(`Sold ${qty}× ${p.name} (₱${total.toLocaleString()}). Stock now ${p.qty}!`, 3400);
+
+      if (syncConfig.autoSync && syncConfig.scriptUrl) {
+        await sendToAppsScript({ action: 'upsert', part: p });
+      }
+    }
+
     function openPriceModal(barcode) {
       const p = findPart(barcode);
       if (!p) return showToast('Part not found');
@@ -972,6 +1342,10 @@ function doPost(e) {
       document.getElementById('resBarcode').textContent = p.barcode;
       document.getElementById('resStaffInfo').classList.toggle('hidden', !isStaffMode);
       document.getElementById('resDeleteBtn').classList.toggle('hidden', !isStaffMode);
+      document.getElementById('calcQtyInput').value = 1;
+      document.getElementById('calcIncludeInstall').checked = false;
+      document.getElementById('calcCashInput').value = '';
+      updateCheckoutCalc();
       document.getElementById('priceResultModal').classList.remove('hidden');
     }
 
@@ -1227,6 +1601,11 @@ function doPost(e) {
       document.getElementById('closeScannerBtn').addEventListener('click', closeScanner);
       document.getElementById('modeQrBtn').addEventListener('click', () => setScanMode('qr'));
       document.getElementById('modeBarcodeBtn').addEventListener('click', () => setScanMode('barcode'));
+      document.querySelectorAll('.zoom-btn').forEach(btn => {
+        btn.addEventListener('click', () => setCameraZoom(Number(btn.dataset.zoom)));
+      });
+      document.getElementById('uploadScanBtn').addEventListener('click', () => document.getElementById('scanImageInput').click());
+      document.getElementById('scanImageInput').addEventListener('change', (e) => handleImageFileScan(e.target.files?.[0]));
       document.getElementById('manualGoBtn').addEventListener('click', () => {
         const code = document.getElementById('manualCodeInput').value.trim();
         if (!code) return;
@@ -1235,6 +1614,28 @@ function doPost(e) {
       });
 
       document.getElementById('closePriceBtn').addEventListener('click', () => document.getElementById('priceResultModal').classList.add('hidden'));
+      document.getElementById('calcMinusBtn').addEventListener('click', () => {
+        const input = document.getElementById('calcQtyInput');
+        input.value = Math.max(1, (parseInt(input.value, 10) || 1) - 1);
+        updateCheckoutCalc();
+      });
+      document.getElementById('calcPlusBtn').addEventListener('click', () => {
+        const p = findPart(currentPartBarcode);
+        const maxQty = p ? Math.max(1, Number(p.qty) || 1) : 999;
+        const input = document.getElementById('calcQtyInput');
+        input.value = Math.min(maxQty, (parseInt(input.value, 10) || 1) + 1);
+        updateCheckoutCalc();
+      });
+      document.getElementById('calcQtyInput').addEventListener('input', updateCheckoutCalc);
+      document.getElementById('calcIncludeInstall').addEventListener('change', updateCheckoutCalc);
+      document.getElementById('calcCashInput').addEventListener('input', updateCheckoutCalc);
+      document.getElementById('addToCartBtn').addEventListener('click', addCurrentPartToCart);
+      document.getElementById('confirmBuyBtn').addEventListener('click', confirmBuySelectedPart);
+      document.getElementById('floatingCartBtn').addEventListener('click', () => { updateCartUI(); document.getElementById('cartModal').classList.remove('hidden'); });
+      document.getElementById('closeCartBtn').addEventListener('click', () => document.getElementById('cartModal').classList.add('hidden'));
+      document.getElementById('cartCashInput').addEventListener('input', updateCartUI);
+      document.getElementById('clearCartBtn').addEventListener('click', () => { cart = []; updateCartUI(); });
+      document.getElementById('cartCheckoutBtn').addEventListener('click', checkoutCart);
       document.getElementById('editPartBtn').addEventListener('click', () => {
         document.getElementById('priceResultModal').classList.add('hidden');
         openProductModal(currentPartBarcode);
